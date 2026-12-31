@@ -11,6 +11,14 @@ function persist(){
  try{localStorage.setItem(puzzleKey,JSON.stringify(puzzles))}
  catch{ $('#notice').hidden=false }
 }
+// Frühere Spielstände enthalten gelöste Mauern, aber noch keine Sammlung.
+puzzles.solutions??={}
+for(const r of Object.values(puzzles.walls)){
+ if(r.stage!==3)continue
+ for(const w of r.walls){
+  if(w.solved&&checkWall(w,r.max).solved)rememberWall(puzzles.solutions[w.fixed[5]]??=[],w)
+ }
+}
 let dinoTimer
 function showPage(name,back,label){
  clearTimeout(dinoTimer)
@@ -52,7 +60,15 @@ function picker(key,values,labels){
   '<button aria-pressed="'+(puzzles[key]===v)+'" data-value="'+v+'">'+labels[i]+'</button>').join('')+'</div>'
 }
 function wallKey(){return puzzles.max+'-'+puzzles.stage}
-function duelKey(){return puzzles.strength+'-'+puzzles.dinoFirst}
+function underway(d){
+ return d&&!d.finished&&duelState(d).winner!=='child'
+}
+function duelKey(){
+ if(puzzles.strength!==2)return puzzles.strength+'-'+puzzles.dinoFirst
+ // Beide alten Meister-Spielstände zuerst zu Ende spielen lassen.
+ const keys=['2-'+puzzles.dinoFirst,'2-'+!puzzles.dinoFirst]
+ return keys.find(k=>underway(puzzles.duels[k]))??'meister'
+}
 function hub(){
  showPage('hub',front,'Start')
  puzzle.innerHTML='<h1>Knobeln</h1><div class="modes">'+
@@ -62,7 +78,7 @@ function hub(){
  '<button id="goWall" class="primary"></button></article>'+
  '<article><h2>'+egg+'Dino-Duell</h2><p>Wer nimmt das letzte Ei?</p>'+
  picker('strength',[0,1,2],strengths)+
- '<p>Wer fängt an?</p>'+picker('dinoFirst',[false,true],['Ich','Dino'])+
+ '<p id="startLabel">Wer fängt an?</p>'+picker('dinoFirst',[false,true],['Ich','Dino'])+
  '<button id="goDuel" class="primary"></button></article></div>'
  for(const btn of puzzle.querySelectorAll('.picker button')){
   btn.onclick=()=>{
@@ -73,12 +89,14 @@ function hub(){
  }
  playLabels()
  $('#goWall').onclick=()=>openWall(false)
- $('#goDuel').onclick=()=>openDuel(false)
+ $('#goDuel').onclick=()=>openDuel()
 }
 function playLabels(){
  const w=puzzles.walls[wallKey()],d=puzzles.duels[duelKey()]
  $('#goWall').textContent=w&&w.index<3?'Weiter · '+(w.index+1)+' / 3':'Mauern bauen'
- $('#goDuel').textContent=d&&!d.finished&&duelState(d).winner!=='child'?'Weiter':'Duell starten'
+ $('#startLabel').hidden=puzzles.strength===2
+ $('[data-key=dinoFirst]').hidden=puzzles.strength===2
+ $('#goDuel').textContent=underway(d)?'Weiter':'Duell starten'
 }
 
 let walls,selectedError=null
@@ -102,12 +120,51 @@ function showRule(){
  $('#example').innerHTML='<h2>So geht’s</h2><div class="samples">'+miniWall(2,1)+miniWall(3,2)+'</div><p>Die zwei Steine unten ergeben den Stein darüber.</p><p>Nur Zahlen ab 1.</p>'
  $('#guide').showModal()
 }
+function showCollection(found){
+ const list=$('#foundList')
+ list.replaceChildren()
+ for(const [a,b,c] of found){
+  const tile=document.createElement('div')
+  for(const row of [[a+2*b+c],[a+b,b+c],[a,b,c]]){
+   const line=document.createElement('div')
+   for(const n of row){
+    const block=document.createElement('b')
+    block.textContent=n
+    line.append(block)
+   }
+   tile.append(line)
+  }
+  list.append(tile)
+ }
+ $('#collection').showModal()
+ list.scrollTop=list.scrollHeight
+}
+$('#closeList').onclick=()=>$('#collection').close()
+function nextWall(){
+ selectedError=null
+ walls.index++;persist()
+ if(walls.index===3)wallEnd()
+ else wallScreen()
+}
 function wallScreen(){
  const w=walls.walls[walls.index]
  const full=!w.values.includes(null)
+ const free=walls.stage===3
+ const found=free?(puzzles.solutions[w.fixed[5]]??=[]):[]
+ const complete=free&&allFound(found,w.fixed[5])
+ const nextLabel=walls.index===2?'Fertig ✓':'Weiter ›'
+
  puzzle.innerHTML='<div class="gameTitle"><h2>'+stages[walls.stage]+'</h2><span>'+(walls.index+1)+' / 3</span></div>'+
  '<div class="wallPlay"><article class="board"><div id="wall"></div><div class="feedback" role="status"></div></article>'+
  '<div class="controls"><div id="numbers"></div><div class="actions"><button id="rule">? So geht’s</button><button class="primary" id="check">Prüfen ✓</button></div></div></div>'
+ if(found.length){
+  const list=document.createElement('button')
+  list.id='found'
+  list.innerHTML=bricks+' '+found.length
+  list.setAttribute('aria-label','Meine Lösungen anzeigen, '+found.length)
+  list.onclick=()=>showCollection(found)
+  $('.gameTitle').append(list)
+ }
  const field=$('#wall')
  const errors=selectedError===null?[]:checkWall(w,walls.max).errors
  const marked=errors[selectedError]||[]
@@ -129,14 +186,29 @@ function wallScreen(){
  }
  const info=$('.feedback')
  if(w.solved){
-  info.textContent='Passt genau!'
-  $('.controls').innerHTML='<button id="nextWall" class="primary">'+(walls.index===2?'Fertig ✓':'Weiter ›')+'</button>'
-  $('#nextWall').onclick=()=>{
-   walls.index++;persist()
-   if(walls.index===3)wallEnd()
-   else wallScreen()
+  info.textContent=complete?'Du hast alle gefunden!':w.duplicate?'Die kennst du schon!':
+   free?found.length+(found.length===1?' Lösung gefunden!':' Lösungen gefunden!'):'Passt genau!'
+  $('.controls').innerHTML='<div class="solvedActions"><button id="nextWall" class="primary">'+nextLabel+'</button></div>'
+  $('#nextWall').onclick=nextWall
+  if(free&&!complete){
+   const more=document.createElement('button')
+   more.id='another'
+   more.textContent='Noch eine Lösung?'
+   more.onclick=()=>{
+    w.extra=true;w.solved=false;w.duplicate=false
+    w.values=w.fixed.slice();w.active=0
+    persist();wallScreen()
+   }
+   $('.solvedActions').append(more)
   }
   return
+ }
+ if(w.extra){
+  const next=document.createElement('button')
+  next.textContent=nextLabel
+  next.id='leaveExtra'
+  next.onclick=nextWall
+  $('.actions').append(next)
  }
  if(errors.length){
   info.setAttribute('aria-label','Tippe auf einen Stein zum Ändern')
@@ -147,12 +219,13 @@ function wallScreen(){
    chip.onclick=()=>{selectedError=index;wallScreen()}
    info.append(chip)
   }
- }else info.textContent=full?'Alles fertig?':'Stein antippen · Zahl wählen'
+ }else info.textContent=w.duplicate?'Die kennst du schon!':full?'Alles fertig?':'Stein antippen · Zahl wählen'
  for(let n=1;n<=walls.max;n++){
   const key=document.createElement('button')
   key.textContent=n
   key.disabled=errors.length>0
   key.onclick=()=>{
+   w.duplicate=false
    w.values[w.active]=n
    const next=w.values.indexOf(null)
    if(next!==-1)w.active=next
@@ -175,7 +248,12 @@ function wallScreen(){
  $('#check').onclick=()=>{
   const result=checkWall(w,walls.max)
   if(result.solved){
-   w.solved=true;persist();beep(740)
+   w.duplicate=free&&!rememberWall(found,w)
+   // Eine bekannte Lösung schließt die Pflichtmauer ab. Beim freien
+   // Weitersuchen bleibt sie zum Bearbeiten liegen.
+   w.solved=!(w.extra&&w.duplicate)
+   persist()
+   if(w.solved)beep(740)
    selectedError=null
   }else selectedError=0
   wallScreen()
@@ -188,10 +266,10 @@ function wallEnd(){
 }
 
 let duel
-function openDuel(fresh){
+function openDuel(){
  const key=duelKey()
  const old=puzzles.duels[key]
- if(fresh||!old||old.finished||duelState(old).winner==='child')
+ if(!underway(old))
   puzzles.duels[key]=duelRound(puzzles.strength,puzzles.dinoFirst,old?.total)
  duel=puzzles.duels[key]
  persist()
@@ -209,47 +287,70 @@ function playMove(n){
 function duelScreen(){
  clearTimeout(dinoTimer)
  const {left,dinoTurn,winner}=duelState(duel)
+ const choosing=duel.dinoFirst===null
+ const lost=winner==='dino'
+ backButton.innerHTML='<span>‹</span> '+(lost?'Fertig':'Knobeln')
+ backButton.onclick=()=>{
+  if(lost){duel.finished=true;persist()}
+  hub()
+ }
  const last=duel.moves.at(-1)
  $('#eggCount').textContent=left+(left===1?' Ei':' Eier')
  $('#eggs').innerHTML=Array.from({length:duel.total},(_,i)=>
   i<left?egg:'<i class="'+(i<left+last?'recent':'')+'"></i>').join('')
- let turn=winner==='child'?'Du gewinnst!':winner?'Dino gewinnt!':dinoTurn?'Dino ist dran':'Du bist dran'
+ const turn=choosing?'Wer fängt an?':winner==='child'?'Du gewinnst!':winner?'Dino gewinnt!':dinoTurn?'Dino ist dran':'Du bist dran'
  const detail=last?(dinoTurn?'Du nimmst ':'Dino nimmt ')+last+(last===1?' Ei.':' Eier.'):'Wer das letzte Ei nimmt, gewinnt.'
  $('#turn').innerHTML='<p>'+detail+'</p><h2>'+turn+'</h2>'
  const buttons=$('#moves')
  buttons.replaceChildren()
- function action(text,fn,disabled=false,style=''){
+ buttons.classList.toggle('lost',lost)
+ function action(text,fn,disabled=false,style='',icon=''){
   const button=document.createElement('button')
   button.className=style
   button.textContent=text
+  if(icon)button.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icon+'"/></svg>')
   button.onclick=fn
   button.disabled=disabled
   buttons.append(button)
  }
+ if(choosing){
+  for(const first of [false,true]){
+   action(first?'Dino':'Ich',()=>{
+    duel.dinoFirst=first;persist();duelScreen()
+   },false,'take')
+  }
+  return
+ }
+ const undo=()=>{if(rewind(duel)){persist();duelScreen()}}
+ const undoIcon='M10 5 3 12l7 7M4 12h10q7 0 7 7'
  if(!winner){
   action('1 Ei',()=>playMove(1),dinoTurn,'take')
   action('2 Eier',()=>playMove(2),dinoTurn||left<2,'take')
- }else{
-  beep(winner==='child'?760:360)
+  action('Zug zurück',undo,duel.moves.length<(dinoTurn?1:2),'rewind',undoIcon)
+  if(dinoTurn)dinoTimer=setTimeout(()=>playMove(pick(dinoOptions(left,duel.strength))),950)
+  return
  }
- if(winner!=='child'){
-  action('↶ Zug zurück',()=>{
-   if(rewind(duel)){persist();duelScreen()}
-  },duel.moves.length<(dinoTurn?1:2),winner?'primary':'rewind')
- }
- if(winner){
+ beep(lost?360:760)
+ if(lost){
   action('Nochmal',()=>{
-   if(winner==='child')return openDuel(true)
-   // Dieselbe Ausgangslage noch einmal spielen, auch bei einem Start des Dinos.
+   // Gleiche Eierzahl und gleicher erster Dinozug.
    duel.moves=duel.moves.slice(0,duel.dinoFirst?1:0)
    persist();duelScreen()
-  },false,winner==='child'?'primary':'')
-  if(winner==='child'&&duel.strength<2){
-   action('Stärkerer Dino',()=>{puzzles.strength++;persist();openDuel(false)})
+  },false,'primary retry','M4 4v7h7M4 11a8 8 0 1 1 2 7')
+  action('Zug zurück',undo,false,'undo',undoIcon)
+  if(duel.strength===2){
+   action('Start wechseln',()=>{
+    duel.dinoFirst=!duel.dinoFirst
+    duel.moves=[]
+    persist();duelScreen()
+   },false,'swap','M3 7h18l-5-5M21 17H3l5 5')
   }
-  action('Fertig',()=>{duel.finished=true;persist();hub()},false,'rewind')
- }else if(dinoTurn){
-  dinoTimer=setTimeout(()=>playMove(pick(dinoOptions(left,duel.strength))),950)
+  return
  }
+ action(underway(puzzles.duels[duelKey()])?'Weiter':'Nochmal',openDuel,false,'primary')
+ if(duel.strength<2){
+  action('Stärkerer Dino',()=>{puzzles.strength++;persist();openDuel()})
+ }
+ action('Fertig',()=>{duel.finished=true;persist();hub()},false,'rewind')
 }
 front()

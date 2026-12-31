@@ -13,9 +13,11 @@ Mathe-Dino ist ein kostenloses Spiel für die erste Klasse. Auf der Startseite k
 * **Profi** kennt nur die Spitze und die beiden äußeren Grundsteine.
 * **Freies Bauen** beginnt mit der Spitze. Jede passende Lösung zählt.
 
+Bei **Freies Bauen** kannst du mit **Noch eine Lösung?** dieselbe Spitze auf einem anderen Weg erreichen. Tippe auf die kleine Mauer mit der Zahl, um deine bisherigen Lösungen für diese Spitze zu vergleichen. Auch spiegelverkehrte Mauern zählen, wenn sie sich unterscheiden. Das Spiel sagt dir, wenn du alle gefunden hast. Mit **Weiter** oder **Fertig** kannst du die zusätzliche Suche jederzeit beenden.
+
 Alle vier Varianten sind direkt spielbar. Nach drei Mauern endet die Runde. Der Spielstand wird für jede Kombination aus Zahlenraum und Variante getrennt gespeichert.
 
-**Dino-Duell** ist ein eigenes Spiel. Du und der Dino nehmt abwechselnd ein oder zwei Eier. Wer das letzte Ei nimmt, gewinnt. Wähle aus, wer anfängt und wie stark der Dino spielt. Bei **Locker** spielt er zufällig, bei **Schlau** wird er zum Ende stärker und bei **Meister** spielt er so gut wie möglich. Mit **Zug zurück** kannst du auch nach einer Niederlage mehrere Züge zurückgehen. **Nochmal** gibt dir nach einer Niederlage dieselbe Ausgangslage. Nach einem Sieg wechselt die Eierzahl.
+**Dino-Duell** ist ein eigenes Spiel. Du und der Dino nehmt abwechselnd ein oder zwei Eier. Wer das letzte Ei nimmt, gewinnt. Wähle aus, wer anfängt und wie stark der Dino spielt. Bei **Locker** spielt er zufällig, bei **Schlau** wird er zum Ende stärker und bei **Meister** spielt er so gut wie möglich. Bei **Meister** siehst du die Eier, bevor du entscheidest, wer anfängt. Nach einer Niederlage kannst du mit **Start wechseln** dieselbe Eierzahl mit vertauschten Rollen ausprobieren. Mit **Zug zurück** kannst du auch nach einer Niederlage mehrere Züge zurückgehen. **Nochmal** gibt dir nach einer Niederlage dieselbe Ausgangslage. Nach einem Sieg wechselt die Eierzahl.
 
 ## Rechnen
 
@@ -34,7 +36,7 @@ Eine Runde besteht aus zehn Aufgaben. Es gibt kein Zeitlimit. Fragen wie „Wie 
 
 Auf jeder Stufe stehen acht Übungen zur Wahl. Es gibt gemischte Aufgaben, Plus, Minus, Lücken zum Ausfüllen, Zahlenvergleiche, Zahlenfolgen, Sachaufgaben und das Bauen von Zahlen. Alle Stufen sind von Anfang an frei wählbar.
 
-**Vorlesen** nutzt die deutsche Sprachausgabe des Geräts, sofern verfügbar. Das Lautsprechersymbol schaltet Spieltöne und Vorlesen gemeinsam ein oder aus. Beim ersten Besuch ist der Ton aus. Eine bereits gespeicherte Einstellung bleibt erhalten.
+**Vorlesen** nutzt die deutsche Sprachausgabe des Geräts, sofern verfügbar. Das Lautsprechersymbol schaltet Spieltöne und Vorlesen gemeinsam ein oder aus. Beim ersten Besuch ist der Ton aus. Eine bereits gespeicherte Einstellung bleibt erhalten. Wenn der Ton aus ist und du auf **Vorlesen** tippst, fragt das Spiel zuerst nach. **Ja** schaltet den Ton ein und liest die Aufgabe vor. Bei **Lieber leise** bleibt der Ton aus.
 
 **Tipp** hilft beim nächsten Rechenschritt. Nur wenn du einen Tipp angefordert hast, bleibt der Lösungsweg nach der richtigen Antwort sichtbar. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Nach einem Fehlversuch oder Tipp kommt die Aufgabe nach zwei weiteren Aufgaben noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
 
@@ -61,3 +63,5 @@ Nach Änderungen an `game/index.html` mit `python3 offline.py --startseite` die 
 Mit `node tests/questions.cjs` die Aufgabenerzeugung prüfen. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.
 
 Die Knobelspiele lassen sich mit `node tests/puzzles.cjs` und bei laufendem Server mit `python3 tests/play.py` prüfen.
+
+Mit `python3 tests/upgrade.py` wird die Übernahme früherer Spielstände in einem eigenen, vorübergehenden Browserprofil geprüft. Dazu wird der frühere Git-Stand `4171dd9` benötigt.

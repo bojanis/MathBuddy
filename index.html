@@ -4,7 +4,7 @@
 <meta name="description" content="Mit Mathe-Dino spielerisch rechnen lernen. Rechnen, Zahlenmauern und Dino-Duell für die erste Klasse.">
 <meta name="apple-mobile-web-app-title" content="Mathe-Dino">
 <meta name="google" content="notranslate">
-<link rel="stylesheet" href="game/style.css?v=knobel-1">
+<link rel="stylesheet" href="game/style.css?v=knobel-2">
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -71,9 +71,21 @@
 <button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17C9 13 5 13 5 8a7 7 0 0 1 14 0c0 5-4 5-4 9Z" fill="#ffdb58"/><path d="M10 21h4"/></svg>Tipp</button>
 <button id="listen"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#86d8ff"/><path d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>Vorlesen</button>
 </div></main>
+<dialog id="audioChoice" aria-labelledby="audioTitle">
+  <h2 id="audioTitle">Ton einschalten?</h2>
+  <div class="actions">
+    <button id="speakNow" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#86d8ff"/><path d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>Ja</button>
+    <button id="quiet" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#ddd4ff"/><path d="M16 9L22 15M22 9L16 15"/></svg>Lieber leise</button>
+  </div>
+</dialog>
+<dialog id="collection" aria-labelledby="foundTitle">
+  <h2 id="foundTitle">Meine Lösungen</h2>
+  <div id="foundList"></div>
+  <button class="primary" id="closeList">Zurück</button>
+</dialog>
 <dialog id="report"><form method="dialog"><button aria-label="Schließen">×</button></form>
 <h2>Mein Fortschritt</h2><p id="summary"></p><div id="details"></div>
 <p class="fine">„Auf Anhieb“ zeigt, wie viele Aufgaben du gleich beim ersten Versuch ohne Tipp gelöst hast. Auch mit Hilfe gibt es einen Stern. Dein Fortschritt bleibt in diesem Browser gespeichert.</p></dialog>
 <p id="notice" hidden>Speichern klappt gerade nicht. Wenn du die Seite schließt oder neu lädst, geht dein Fortschritt verloren.</p>
-<script src="game/lessons.js?v=knobel-1"></script><script src="game/puzzles.js?v=knobel-1"></script><script src="game/app.js?v=knobel-1"></script><script src="game/play.js?v=knobel-1"></script>
+<script src="game/lessons.js?v=knobel-2"></script><script src="game/puzzles.js?v=knobel-2"></script><script src="game/app.js?v=knobel-2"></script><script src="game/play.js?v=knobel-2"></script>
 </body></html>

@@ -43,13 +43,15 @@ function beep(hz){
  }catch{}
 }
 sound.setAttribute('aria-pressed',!state.muted)
-$('#listen').disabled=state.muted
+function setMuted(muted){
+ state.muted=muted
+ sound.setAttribute('aria-pressed',!muted)
+ if(muted)window.speechSynthesis?.cancel()
+ save()
+}
 sound.onclick=()=>{
- state.muted=!state.muted
- sound.setAttribute('aria-pressed',!state.muted)
- $('#listen').disabled=state.muted
- if(state.muted) window.speechSynthesis?.cancel()
- beep(680);save()
+ setMuted(!state.muted)
+ beep(680)
 }
 function svg(content){
  return '<svg aria-hidden="true" viewBox="0 0 64 64" stroke="#20274c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+content+'</svg>'
@@ -209,7 +211,18 @@ function hint(){
 }
 $('#hint').onclick=hint
 $('#listen').hidden=!window.speechSynthesis
+$('#quiet').onclick=()=>$('#audioChoice').close()
+$('#speakNow').onclick=()=>{
+ $('#audioChoice').close()
+ setMuted(false)
+ readTask()
+}
 $('#listen').onclick=()=>{
+ if(busy)return
+ if(state.muted)$('#audioChoice').showModal()
+ else readTask()
+}
+function readTask(){
  if(busy||state.muted)return
  const q=round.task
  const v=q.visual

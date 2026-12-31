@@ -61,8 +61,12 @@ with sync_playwright() as pw:
       check(state.muted,'Stumm starten')
       start(0,0)
       $('#listen').click()
-      check(!spoken && $('#listen').disabled,'Stumm bleiben')
-      sound.click()
+      check(!spoken && $('#audioChoice').open,'Erst fragen')
+      $('#quiet').click()
+      check(!spoken && state.muted && !$('#audioChoice').open,'Stumm bleiben')
+      $('#listen').click()
+      $('#speakNow').click()
+      check(!state.muted && !$('#audioChoice').open && spoken.lang==='de-DE','Vorlesen nach Zustimmung')
       for(let l=0;l<4;l++){
         for(let a=0;a<8;a++){
           start(l,a)

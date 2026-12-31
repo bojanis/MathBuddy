@@ -40,11 +40,28 @@ function wallRound(max,stage){
  return {max,stage,walls,index:0}
 }
 
-// Auch mit perfektem Gegenspiel hat das Kind bei beiden Startvarianten eine Chance.
+// Die untere Reihe bestimmt die ganze Mauer. Links und rechts zählen getrennt.
+function rememberWall(found,w){
+ const base=w.values.slice(0,3)
+ if(found.some(row=>row.every((value,i)=>value===base[i])))return false
+ found.push(base)
+ return true
+}
+function allFound(found,top){
+ return found.length===wallPool(top<=10?10:20).filter(row=>row[5]===top).length
+}
+
+// Bei Locker und Schlau richtet sich die Eierzahl nach dem gewählten Start.
+
 function openings(dinoFirst){
  return dinoFirst?[9,12,15]:[10,11,13,14]
 }
 function duelRound(strength,dinoFirst,previous){
+ if(strength===2){
+  // Beide Gewinnseiten gleich häufig, ohne eine feste Abfolge.
+  const numbers=openings(Math.random()<0.5).filter(n=>n!==previous)
+  return {strength,dinoFirst:null,total:pick(numbers),moves:[]}
+ }
  const pool=openings(dinoFirst)
  const total=previous==null?pool[0]:pick(pool.filter(n=>n!==previous))
  return {strength,dinoFirst,total,moves:[]}
@@ -56,6 +73,7 @@ function dinoOptions(left,strength){
 }
 function duelState(d){
  const left=d.total-d.moves.reduce((sum,n)=>sum+n,0)
+ if(d.dinoFirst===null)return {left,dinoTurn:null,winner:null}
  const dinoTurn=d.dinoFirst!==(d.moves.length%2===1)
  return {left,dinoTurn,winner:left?null:(dinoTurn?'child':'dino')}
 }

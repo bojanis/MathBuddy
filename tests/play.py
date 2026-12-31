@@ -51,6 +51,10 @@ with sync_playwright() as pw:
     tap('#routes button:last-child')
     tap('[data-key=strength] button:last-child')
     tap('#goDuel')
+    assert ev('duel.dinoFirst===null && duel.moves.length===0')
+    assert p.inner_text('#moves button:first-child')=='Ich'
+    ev('duel.total=10;duelScreen()')
+    tap('#moves button:first-child')
     tap('#moves .take:nth-child(2)')
     p.wait_for_function('duel.moves.length===2')
     assert ev('duel.moves.join()')=='2,2'
@@ -61,14 +65,20 @@ with sync_playwright() as pw:
       for(let i=0;i<3;i++){playMove(1);playMove(2)}
       playMove(1)
       if(duelState(duel).winner!=='child')throw Error('Sieg')
-      openDuel(true)
-      duel.total=10
+      openDuel()
+      duel.total=10;duel.dinoFirst=false
       playMove(2);playMove(2);playMove(1);playMove(2);playMove(1);playMove(2)
       if(duelState(duel).winner!=='dino')throw Error('Dino')
-      $('#moves button:nth-child(2)').click()
+      $('#moves .retry').click()
       if(duel.total!==10||duel.moves.length!==0)throw Error('Revanche')
       playMove(2);playMove(2);playMove(1);playMove(2);playMove(1);playMove(2)
-      $('#moves button').click()
+      $('#moves .swap').click()
+      if(!duel.dinoFirst||duel.total!==10||duel.moves.length!==0)throw Error('Start wechseln')
+      playMove(1);playMove(1);playMove(2);playMove(1);playMove(2);playMove(1);playMove(2)
+      $('#moves .swap').click()
+      if(duel.dinoFirst||duel.total!==10||duel.moves.length!==0)throw Error('Start wechseln')
+      playMove(2);playMove(2);playMove(1);playMove(2);playMove(1);playMove(2)
+      $('#moves .undo').click()
       $('#moves .rewind').click()
       if(duel.moves.join()!=='2,2')throw Error('Rücksprung')
     }''')
@@ -77,7 +87,7 @@ with sync_playwright() as pw:
     tap('#routes button:last-child')
     tap('#goDuel')
     assert ev("duel.moves.join()==='2,2'")
-    for w,h in [(375,667),(390,844),(430,932),(768,1024),(820,1180)]:
+    for w,h in [(375,548),(375,667),(390,844),(430,932),(768,1024),(820,1180)]:
         for x,y in [(w,h),(h,w)]:
             p.set_viewport_size(dict(width=x,height=y))
             ev('''() => {
@@ -87,11 +97,18 @@ with sync_playwright() as pw:
                  throw Error([innerWidth,innerHeight,label,selector,rect.bottom,rect.right].join(' '))
               }
               front();fits('#routes','Start')
-              hub()
+              puzzles.strength=0;hub();fits('#goDuel','Knobeln')
               puzzles.max=20;puzzles.stage=3
               openWall(true);fits('#wall','Mauer');fits('#check','Mauer')
-              openDuel(true);duel.total=15;duelScreen()
+              for(const n of [2,3,12,5,15])$('#numbers').children[n-1].click()
+              $('#check').click();fits('#another','Weitere Lösung')
+              $('#another').click()
+              fits('#check','Prüfen');fits('#leaveExtra','Weiter');fits('#found','Sammlung')
+              puzzles.strength=2;openDuel()
+              duel.total=15;duel.moves=[];duel.dinoFirst=null;duelScreen()
               fits('#eggs','Eier');fits('#moves .take','Duell')
+              duel.dinoFirst=false;duel.moves=[1,2,1,2,1,2,1,2,1,2];duelScreen()
+              for(const id of ['.swap','.retry','.undo'])fits('#moves '+id,'Revanche')
               for(let l=0;l<4;l++)for(let a=1;a<8;a++){
                start(l,a)
                for(let i=0;i<5;i++){
