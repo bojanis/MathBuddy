@@ -1,4 +1,4 @@
-"""Bundle the game and its font license into one offline HTML file."""
+"""Spiel und Schriftlizenz in einer HTML-Datei zum Offline-Spielen bündeln."""
 from pathlib import Path
 from base64 import b64encode
 from sys import argv
@@ -11,4 +11,4 @@ html = html.replace('<link rel="stylesheet" href="style.css">', '<style>' + styl
 for name in ("lessons.js", "app.js"):
     html = html.replace(f'<script src="{name}"></script>', "<script>" + (game / name).read_text() + "</script>")
 html += "\n<!--\n" + (game / "OFL.txt").read_text() + "\n-->\n"
-Path(argv[1] if len(argv) > 1 else "Math-Buddy.html").write_text(html)
+Path(argv[1] if len(argv) > 1 else "Mathe-Dino.html").write_text(html)

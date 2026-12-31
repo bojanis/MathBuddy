@@ -191,3 +191,21 @@ td{border-bottom:1px solid #ccc}
 #picture:has(>svg){gap:1%}
 #picture>svg{width:8%}
 @media(max-width:620px){#mascot{width:54%}}
+#lesson{text-align:center;max-width:95%}
+#activities button{grid-template-columns:56px minmax(0,1fr);column-gap:10px}
+#activities button span{font-size:clamp(16px,1.65vw,20px);hyphens:auto}
+#report td,#report th{hyphens:auto}
+@media(max-width:980px){
+ #activities button{grid-template-columns:43px minmax(0,1fr);column-gap:7px}
+}
+@media(max-width:620px){
+ #activities button{grid-template-columns:36px minmax(0,1fr);column-gap:6px}
+ #activities button span{font-size:clamp(14px,3.98vw,17px)}
+ #prompt{font-size:clamp(17px,5vw,21px);gap:8px}
+ #choices .end{font-size:clamp(17px,5vw,23px)}
+ #lesson{font-size:clamp(14px,4vw,17px)}
+}
+@media(max-width:355px){
+ #activities button{grid-template-columns:32px minmax(0,1fr);column-gap:5px}
+ #activities button span{font-size:13.5px}
+}

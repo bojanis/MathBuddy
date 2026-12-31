@@ -15,7 +15,15 @@ const storeKey='math-buddy-v2'
 let state={level:0,rounds:{},last:null,muted:false}
 try{
  const saved=JSON.parse(localStorage.getItem(storeKey))
- if(saved?.rounds) state=saved
+ if(saved?.rounds){
+  state=saved
+  // Auch angefangene Aufgaben und Wiederholungen auf Deutsch anzeigen.
+  for(const [key,r] of Object.entries(state.rounds)){
+   const l=Number(key.split('-')[0])
+   if(r.task) describeTask(r.task,l)
+   for(const review of r.review) describeTask(review.task,l)
+  }
+ }
 }catch{ $('#notice').hidden=false }
 function save(){
  try{localStorage.setItem(storeKey,JSON.stringify(state))}
@@ -58,6 +66,7 @@ const colors=['#fff1c1','#d4f9e8','#ffe0eb','#eae2ff','#d9f3ff','#ffe8d2','#ffe1
 const current=(l,a)=>state.rounds[l+'-'+a]
 const totalStars=()=>Object.values(state.rounds).reduce((sum,r)=>sum+r.total,0)
 const star='<svg viewBox="-2 -2 56 56"><use href="#star"/></svg>'
+function starsText(n){return n+(n===1?' Stern':' Sterne')}
 function library(){
  clearTimeout(timer)
  window.speechSynthesis?.cancel()
@@ -65,18 +74,18 @@ function library(){
  $('#library').hidden=true
  $('#mascot').append($('#buddy'))
  $('#score').textContent=totalStars()
- $('#progress').setAttribute('aria-label','View progress, '+totalStars()+' stars')
+ $('#progress').setAttribute('aria-label','Fortschritt anzeigen, '+starsText(totalStars()))
  const l=state.level, a=state.lastActivity?.[l]??0
  const previous=current(l,a)
  const resume=previous && previous.stars<10
- $('h1').textContent=resume?'Welcome back!':'Let’s play!'
- $('#subtitle').textContent='Level '+(l+1)+' · '+titles[a]+(resume?' · '+previous.stars+'/10':'')
- $('#play b').textContent=resume?'Continue':'Play now'
+ $('h1').textContent=resume?'Weiter geht’s!':'Los geht’s!'
+ $('#subtitle').textContent='Stufe '+(l+1)+' · '+titles[a]+(resume?' · '+previous.stars+'/10':'')
+ $('#play b').textContent=resume?'Weiter':'Spielen'
  $('#play').onclick=()=>start(l,a)
  $('#levels').replaceChildren()
  limits.forEach((max,i)=>{
   const btn=document.createElement('button')
-  btn.innerHTML='<span>Level '+(i+1)+'</span>Up to '+max
+  btn.innerHTML='<span>Stufe '+(i+1)+'</span>Bis '+max
   btn.setAttribute('aria-pressed',state.level===i)
   btn.onclick=()=>{state.level=i;save();library();$('#levels').children[i].focus({preventScroll:true})}
   $('#levels').append(btn)
@@ -85,7 +94,7 @@ function library(){
  titles.forEach((title,i)=>{
   const btn=document.createElement('button')
   const r=current(state.level,i)
-  btn.innerHTML='<div style="background:'+colors[i]+'">'+icons[i]+'</div><span>'+title+'</span><small>'+star+(r?.stars||0)+' / 10</small>'
+  btn.innerHTML='<div style="background:'+colors[i]+'">'+icons[i]+'</div><span>'+title.replace('Sachaufgaben','Sach&shy;aufgaben')+'</span><small>'+star+(r?.stars||0)+' / 10</small>'
   btn.onclick=()=>start(state.level,i)
   $('#activities').append(btn)
  })
@@ -107,7 +116,7 @@ function start(l,a){
  $('#friend').append($('#buddy'))
  home.hidden=true;main.hidden=false
  $('#library').hidden=false
- $('#lesson').textContent='Level '+(level+1)+' · '+titles[activity]+' · Up to '+limits[level]
+ $('#lesson').textContent='Stufe '+(level+1)+' · '+titles[activity]+' · Bis '+limits[level]
  window.scrollTo(0,0)
  render()
 }
@@ -125,7 +134,7 @@ function apples(v){
    apple.className='apple'+(taken?' taken':'')
    apple.style.color=green?'#9bdd4a':'#ff585b'
    apple.innerHTML='<svg viewBox="0 0 100 102"><use href="#fruit"/></svg><span></span>'
-   apple.setAttribute('aria-label',taken?'Taken away':'Count apple')
+   apple.setAttribute('aria-label',taken?'Weggenommener Apfel':'Apfel zählen')
    apple.disabled=taken
    apple.onclick=()=>{
     if(busy||apple.disabled)return
@@ -170,7 +179,7 @@ function model(v){
 }
 function score(){
  $('#score').textContent=round.stars+' / 10'
- $('#progress').setAttribute('aria-label','View progress, '+round.stars+' out of 10')
+ $('#progress').setAttribute('aria-label','Fortschritt anzeigen, '+round.stars+' von 10 Sternen')
 }
 function render(){
  busy=false;score()
@@ -209,10 +218,17 @@ $('#listen').hidden=!window.speechSynthesis
 $('#listen').onclick=()=>{
  if(busy)return
  const q=round.task
- const words=q.text.includes('=')?q.text.replace('+',' plus ').replace('−',' minus ').replace('=',' equals ').replace('?',' blank '):q.text
- const extra=q.visual.type==='line'?q.visual.row.join(', ').replace('?','blank'):''
- const utterance=new SpeechSynthesisUtterance([words,extra,q.helped?q.hint:'',q.options.join(', or ')].join('. '))
- utterance.lang='en-US';utterance.rate=.84
+ const v=q.visual
+ const words=q.text.includes('=') ? (v.gap
+  ? v.a+' plus wie viel ergibt '+v.total+'?'
+  : 'Wie viel ist '+v.a+(v.minus?' minus ':' plus ')+v.b+'?') : q.text
+ const extra=v.type==='line'?v.row.join(', ').replace('?','Lücke')+'.':''
+ const answers=q.options.slice(0,-1).join(', ')+' oder '+q.options.at(-1)+'?'
+ const utterance=new SpeechSynthesisUtterance([words,extra,q.helped?q.hint:'',answers].filter(Boolean).join(' '))
+ utterance.lang='de-DE'
+ const voice=speechSynthesis.getVoices().find(v=>/^de[-_]DE$/i.test(v.lang))
+ if(voice)utterance.voice=voice
+ utterance.rate=.84
  window.speechSynthesis.cancel()
  window.speechSynthesis.speak(utterance)
 }
@@ -235,7 +251,7 @@ function answer(btn,value){
  else round.review.push({due:round.stars+2,task:{...q,helped:false,wrong:[]}})
  score()
  message.className=''
- message.textContent=pick(['Great job!','You got it!','Nice thinking!'])
+ message.textContent=pick(['Prima!','Genau richtig!','Gut überlegt!'])
  beep(820);celebrate()
  round.task=round.stars===10?null:nextTask(round,level,activity)
  if(round.stars===10)round.review.forEach(r=>r.due=Math.max(0,r.due-10))
@@ -245,16 +261,16 @@ function answer(btn,value){
   message.className='explain'
   message.textContent=explain(q)
   $('.helpers').hidden=true
-  choices.innerHTML='<button class="end yes">Next ›</button>'
+  choices.innerHTML='<button class="end yes">Weiter ›</button>'
   choices.firstChild.onclick=advance
  }else timer=setTimeout(advance,1250)
 }
 function finish(){
- eq.className='words';eq.textContent='10 stars! You did it!'
+ eq.className='words';eq.textContent='10 Sterne! Geschafft!'
  picture.innerHTML=star.repeat(10)
  $('.helpers').hidden=true
- message.textContent='Ready for more?'
- choices.innerHTML='<button>Play again</button><button>'+(level<3?'Next level':'Activities')+'</button>'
+ message.textContent='Noch eine Runde?'
+ choices.innerHTML='<button>Nochmal</button><button>'+(level<3?'Nächste Stufe':'Übungen')+'</button>'
  for(const btn of choices.children)btn.className='end'
  choices.firstChild.onclick=()=>start(level,activity)
  choices.lastChild.onclick=()=>level<3?start(level+1,activity):library()
@@ -262,14 +278,14 @@ function finish(){
 }
 $('#progress').onclick=()=>{
  const total=totalStars()
- $('#summary').textContent=total?plural(total,'star')+' collected':'Play an activity to earn your first star!'
+ $('#summary').textContent=total?starsText(total)+' gesammelt':'Löse eine Aufgabe und hol dir deinen ersten Stern!'
  $('#details').replaceChildren()
  limits.forEach((max,l)=>{
   const rows=titles.map((title,a)=>{
    const r=current(l,a)
    return r?.total?'<tr><td>'+title+'</td><td>'+r.total+'</td><td>'+r.independent+' / '+r.total+'</td></tr>':''
   }).join('')
-  if(rows)$('#details').insertAdjacentHTML('beforeend','<h3>Level '+(l+1)+' · Up to '+max+'</h3><table><tr><th>Activity</th><th>Stars</th><th>First try</th></tr>'+rows+'</table>')
+  if(rows)$('#details').insertAdjacentHTML('beforeend','<h3>Stufe '+(l+1)+' · Bis '+max+'</h3><table><tr><th>Übung</th><th>Sterne</th><th>Auf Anhieb</th></tr>'+rows+'</table>')
  })
  const practice=Object.entries(state.rounds).filter(([,r])=>r.total>r.independent)
  practice.sort(([,a],[,b])=>a.independent/a.total-b.independent/b.total)
@@ -277,7 +293,7 @@ $('#progress').onclick=()=>{
   const [l,a]=practice[0][0].split('-').map(Number)
   const btn=document.createElement('button')
   btn.className='primary'
-  btn.textContent='Practice again · Level '+(l+1)+' · '+titles[a]
+  btn.textContent='Noch mal üben · Stufe '+(l+1)+' · '+titles[a]
   btn.onclick=()=>{report.close();start(l,a)}
   $('#details').prepend(btn)
  }

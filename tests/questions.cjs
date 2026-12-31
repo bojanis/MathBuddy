@@ -12,7 +12,7 @@ for (let l=0;l<4;l++){
    assert(q.options.every(x=>Number.isInteger(x)&&x>=0&&x<=limits[l]))
    assert(!/undefined|NaN/.test([explain(q),q.hint,q.text].join()))
    if(kind===4){
-    assert.equal(q.answer,q.text.includes('greater')?Math.max(...v.pair):Math.min(...v.pair))
+    assert.equal(q.answer,q.text.includes('größer')?Math.max(...v.pair):Math.min(...v.pair))
    }else if(kind===5){
     const row=v.row.map(x=>x==='?'?q.answer:x)
     const step=row[1]-row[0]
@@ -36,4 +36,4 @@ const first=nextTask(round,0,0,true)
 round.review.push({due:3,task:first})
 for(round.stars=1;round.stars<3;round.stars++)assert.notEqual(nextTask(round,0,0),first)
 assert.equal(nextTask(round,0,0),first)
-console.log('28,000 generated problems and delayed review passed')
+console.log('28.000 Aufgaben und zeitversetzte Wiederholung erfolgreich geprüft')

@@ -1,11 +1,10 @@
-// Each question is plain data so an unfinished round can be resumed exactly.
+// Die Aufgabendaten lassen sich speichern, damit das Kind später weiterspielen kann.
 const limits = [10,20,50,100]
-const titles = ['Mixed practice','Addition','Subtraction','Missing number','Compare','Number hops','Story problems','Build numbers']
+const titles = ['Gemischt','Plus','Minus','Lücken füllen','Vergleichen','Zahlenfolgen','Sachaufgaben','Zahlen bauen']
 const rand = n => Math.floor(Math.random()*n)
 const from = (low,high) => low+rand(high-low+1)
 const pick = arr => arr[rand(arr.length)]
 const tens = n => Math.floor(n/10)
-const plural = (n,word) => n+' '+word+(n===1?'':'s')
 function shuffle(values){
  for(let i=values.length-1;i>0;i--){
   const j=rand(i+1)
@@ -22,7 +21,7 @@ function choicesFor(answer,max,step=1){
  return shuffle([...answers].slice(0,3))
 }
 
-// Keep larger numbers accessible by changing whole tens or adding a single digit.
+// Bei größeren Zahlen nur ganze Zehner verändern oder eine einstellige Zahl addieren.
 function fact(level,minus,index){
  const max=limits[level]
  if(level===0){
@@ -48,29 +47,65 @@ function fact(level,minus,index){
 }
 
 function strategy(a,b,minus){
- if(b%10===0) return (minus?'Take away ':'Add ')+plural(b/10,'ten')+'. Keep the ones the same.'
+ if(b%10===0) return (minus?'Ziehe '+b/10+' Zehner ab.':'Zähle '+b/10+' Zehner dazu.')+' Die Einer bleiben gleich.'
  if(!minus && a%10+b>10){
   const toTen=10-a%10
-  return 'Add '+toTen+' to reach '+(a+toTen)+'. Then add '+(b-toTen)+'.'
+  return 'Rechne erst '+a+' plus '+toTen+'. So kommst du auf '+(a+toTen)+'. Zähle noch '+(b-toTen)+' dazu.'
  }
- if(minus && a>10 && a-b<10) return 'Take away '+(a-10)+' to reach 10. Then take away '+(b-a+10)+'.'
- return 'Start at '+a+'. Count '+(minus?'back ':'on ')+plural(b,'step')+'.'
+ if(minus && a>10 && a-b<10) return 'Ziehe erst '+(a-10)+' ab. Jetzt bist du bei 10. Ziehe noch '+(b-a+10)+' ab.'
+ return 'Starte bei '+a+'. Zähle '+b+(b===1?' Schritt':' Schritte')+(minus?' zurück.':' weiter.')
+}
+
+const stories=[
+ ['Mia','Muschel','Muscheln'], ['Ben','Murmel','Murmeln'],
+ ['Sam','Karte','Karten'], ['Lily','Perle','Perlen']
+]
+function storyText(v,previous){
+ // Bei älteren Spielständen lässt sich die Geschichte am Namen erkennen.
+ const [name,one,many]=stories.find(([person])=>previous?.startsWith(person+' '))||pick(stories)
+ const amount=n=>n===1?'eine '+one:n+' '+many
+ const start=name+' hat '+amount(v.a)+'. '
+ return start+(v.minus
+  ? name+' verschenkt '+amount(v.b)+'. Wie viele bleiben übrig?'
+  : name+' findet noch '+amount(v.b)+'. Wie viele hat '+name+' jetzt?')
+}
+
+function describeTask(q,level){
+ const v=q.visual
+ q.prompt='Tippe auf die richtige Zahl'
+ if(v.type==='pair'){
+  const [a,b]=v.pair
+  q.text=q.answer===Math.max(a,b)?'Welche Zahl ist größer?':'Welche Zahl ist kleiner?'
+  q.hint=level===0?'Zähle die Punkte auf jeder Seite. Mehr Punkte bedeuten eine größere Zahl.':
+    tens(a)===tens(b)?'Beide Zahlen haben gleich viele Zehner. Vergleiche die Einer.':'Vergleiche zuerst die Zehner. Die Zahl mit mehr Zehnern ist größer.'
+ }else if(v.type==='line'){
+  const next=v.row[1]==='?'?q.answer:v.row[1]
+  const step=next-v.row[0]
+  q.text='Welche Zahl fehlt?'
+  q.hint='Starte bei '+v.row[0]+'. Zähle in '+(Math.abs(step)===1?'Einerschritten':'Zehnerschritten')+(step<0?' rückwärts.':' vorwärts.')
+ }else if(v.type==='blocks'){
+  q.text=level===0?'Wie viele Punkte siehst du?':'Welche Zahl siehst du?'
+  q.hint=level===0?'In eine Reihe passen 5 Punkte. Zähle die blauen Punkte.':'Jede Stange zählt 10. Zähle erst die Zehner, dann die einzelnen Würfel.'
+ }else{
+  const {a,b,minus,gap,story,total}=v
+  q.text=story?storyText(v,q.text):gap?a+' + ? = '+total:a+(minus?' − ':' + ')+b+' = ?'
+  q.hint=gap?'Starte bei '+a+'. Wie viel fehlt noch bis '+total+'?':strategy(a,b,minus)
+  if(level===0 && !gap) q.hint=minus?'Die durchgestrichenen Äpfel sind weg. Tippe auf jeden Apfel, der übrig ist.':'Tippe auf alle Äpfel und zähle sie zusammen.'
+  if(gap)q.prompt='Welche Zahl fehlt?'
+ }
+ return q
 }
 
 function makeTask(level,kind,index,first=false){
  const max=limits[level], low=level===0?1:limits[level-1]+1
- let answer, text, hint, visual, options, prompt='Pick the answer'
+ let answer,visual,options
  if(kind===4){
   const a=from(low,max)
   const b=from(Math.max(0,a-9),a-1)
   const pair=shuffle([a,b])
-  const bigger=rand(2)
-  answer=bigger?a:b
+  answer=rand(2)?a:b
   options=pair
-  text=bigger?'Which is greater?':'Which is smaller?'
   visual={type:'pair',pair}
-  hint=level===0?'Count each group. Greater means more. Smaller means fewer.':
-    tens(a)===tens(b)?'The tens match. Compare the ones.':'Look at the tens first. More tens means a greater number.'
  }else if(kind===5){
   const step=level<2?1:pick([1,10])
   const back=rand(2)
@@ -79,15 +114,11 @@ function makeTask(level,kind,index,first=false){
   const gap=index%2?from(1,2):3
   answer=row[gap]
   row[gap]='?'
-  text='Find the missing number'
   visual={type:'line',row}
-  hint='Count '+(back?'back':'forward')+' by '+(step===1?'ones':'tens')+' from '+row[0]+'.'
   options=choicesFor(answer,max,step)
  }else if(kind===7){
   answer=from(level===0?2:low,Math.min(max,99))
-  text=level===0?'How many dots?':'What number is this?'
   visual={type:'blocks',amount:answer}
-  hint=level===0?'A full row has 5 dots. Count the blue dots.':'Each long bar is 10. Count the bars by tens, then add the single blocks.'
   options=choicesFor(answer,max,10)
  }else{
   const minus=kind===2 || (kind===6 && index%2===1)
@@ -95,19 +126,10 @@ function makeTask(level,kind,index,first=false){
   const total=minus?a-b:a+b
   const gap=kind===3, story=kind===6
   answer=gap?b:total
-  const op=minus?'−':'+'
-  text=gap?a+' + ? = '+total:a+' '+op+' '+b+' = ?'
-  if(story){
-   const [person,item]=pick([['Mia','shell'],['Ben','marble'],['Sam','sticker'],['Lily','bead']])
-   text=person+' has '+plural(a,item)+'. '+person+(minus?' gives away ':' finds ')+b+(minus?'. How many are left?':' more. How many now?')
-  }
-  hint=gap?'Start at '+a+'. How much more do you need to reach '+total+'?':strategy(a,b,minus)
-  if(level===0 && !gap) hint=minus?'Crossed-out apples are gone. Tap each apple that is left.':'Tap all the apples to count them together.'
   visual={type:level===0&&!gap?'apples':level<2?'frames':'jump',a,b,minus,gap,total,story}
-  if(gap)prompt='What goes in the box?'
   options=first?[4,5,6]:choicesFor(answer,max,b%10===0?10:1)
  }
- return {kind,answer,text,hint,visual,options,prompt}
+ return describeTask({kind,answer,visual,options},level)
 }
 
 function nextTask(round,level,activity,first){
@@ -129,29 +151,29 @@ function nextTask(round,level,activity,first){
  return task
 }
 
-// A worked example stays on screen after a child needed support.
+// Nach einem Tipp oder Fehlversuch bleibt der Lösungsweg sichtbar.
 function explain(q){
  const v=q.visual, n=q.answer
  if(v.type==='pair'){
-  return Math.max(...v.pair)+' is greater than '+Math.min(...v.pair)+'.'
+  return Math.max(...v.pair)+' ist größer als '+Math.min(...v.pair)+'.'
  }
  if(v.type==='line'){
   return v.row.map(x=>x==='?'?n:x).join(', ')+'.'
  }
  if(v.type==='blocks'){
-  if(n<10)return n>5?'5 + '+(n-5)+' = '+n+'.':plural(n,'dot')+' in the first row.'
-  return plural(tens(n),'ten')+' and '+plural(n%10,'one')+' make '+n+'.'
+  if(n<10)return n>5?'5 + '+(n-5)+' = '+n+'.':n+' Punkte in der ersten Reihe.'
+  return tens(n)+' Zehner und '+n%10+' Einer ergeben '+n+'.'
  }
  const {a,b,minus,total}=v
  if(!minus && a%10+b>10 && b<10 && a%10){
   const first=10-a%10
-  return a+' + '+first+' = '+(a+first)+'. Then '+(a+first)+' + '+(b-first)+' = '+total+'.'
+  return a+' + '+first+' = '+(a+first)+'. Danach '+(a+first)+' + '+(b-first)+' = '+total+'.'
  }
  if(minus && a>10 && total<10){
-  return a+' − '+(a-10)+' = 10. Then 10 − '+(10-total)+' = '+total+'.'
+  return a+' − '+(a-10)+' = 10. Danach 10 − '+(10-total)+' = '+total+'.'
  }
  if(b%10===0){
-  return plural(tens(a),'ten')+(minus?' minus ':' plus ')+plural(tens(b),'ten')+' gives '+plural(tens(total),'ten')+'. Keep '+plural(total%10,'one')+'.'
+  return tens(a)+' Zehner '+(minus?'minus ':'plus ')+tens(b)+' Zehner ergeben '+tens(total)+' Zehner. Die Einer bleiben gleich.'
  }
  return a+(minus?' − ':' + ')+b+' = '+total+'.'
 }

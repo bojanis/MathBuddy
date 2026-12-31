@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Math Buddy</title>
+<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mathe-Dino</title>
 <link rel="stylesheet" href="style.css">
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
@@ -14,14 +14,14 @@
 <path d="M23 55Q24 45 34 42" stroke="white" opacity=".86" stroke-width="8" fill="none"/>
 </g></defs></svg>
 <header>
-<button class="brand" aria-label="Math Buddy home"><svg viewBox="-2 -2 56 56"><use href="#star"/><g fill="#20274c"><ellipse cx="19" cy="27" rx="2.2" ry="3.1"/><ellipse cx="33" cy="27" rx="2.2" ry="3.1"/></g><path d="M22 33q4 5 8 0" fill="none" stroke="#20274c" stroke-width="2.4" stroke-linecap="round"/></svg>Math Buddy</button>
-<button id="library" hidden><span>‹</span> Activities</button>
+<button class="brand" aria-label="Mathe-Dino – Startseite"><svg viewBox="-2 -2 56 56"><use href="#star"/><g fill="#20274c"><ellipse cx="19" cy="27" rx="2.2" ry="3.1"/><ellipse cx="33" cy="27" rx="2.2" ry="3.1"/></g><path d="M22 33q4 5 8 0" fill="none" stroke="#20274c" stroke-width="2.4" stroke-linecap="round"/></svg>Mathe-Dino</button>
+<button id="library" hidden><span>‹</span> Übungen</button>
 <div class="tools"><button class="badge" id="progress"><svg viewBox="-2 -2 56 56"><use href="#star"/></svg><span id="score"></span></button>
-<button id="sound" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path class="waves" d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/><path class="off" d="M16 9L22 15M16 15L22 9"/></svg></button></div>
+<button id="sound" aria-label="Spieltöne" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path class="waves" d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/><path class="off" d="M16 9L22 15M16 15L22 9"/></svg></button></div>
 </header>
 <div id="home">
   <section id="banner">
-    <div><h1>Let’s play!</h1><p id="subtitle"></p>
+    <div><h1>Los geht’s!</h1><p id="subtitle"></p>
     <button class="primary" id="play"><span><svg width="16" height="19" viewBox="0 0 16 19"><path d="M2 2L14 9.5L2 17Z" fill="#20274c" stroke="#20274c" stroke-width="3" stroke-linejoin="round"/></svg></span> <b></b></button></div>
     <svg class="land" viewBox="0 0 550 210" preserveAspectRatio="xMaxYMax slice">
       <g fill="#fff" opacity=".8"><path d="M70 87q-3-19 20-20c4-37 60-37 64 1q24-2 23 19Z"/><path d="M420 54q0-13 17-15q17-42 45 0q20 0 18 15Z"/></g>
@@ -29,9 +29,9 @@
     </svg>
     <div id="mascot"></div>
   </section>
-  <h2>Choose a level</h2>
+  <h2>Wähle eine Stufe</h2>
   <div id="levels"></div>
-  <h2>Pick an activity</h2>
+  <h2>Was möchtest du üben?</h2>
   <div id="activities"></div>
 </div>
 <main hidden>
@@ -40,7 +40,7 @@
 <svg class="deco" style="bottom:20%;left:10%;transform:rotate(-24deg)" viewBox="0 0 100 70"><path d="M6 38Q17 9 31 35T56 35T81 35Q88 50 94 38" stroke="#bfa9fa" stroke-width="11" fill="none" stroke-linecap="round"/></svg>
 <svg class="deco" style="bottom:15%;right:14%" viewBox="0 0 80 80"><circle cx="40" cy="40" r="24" stroke="#ffce6a" stroke-width="14" fill="none"/></svg>
 <div id="lesson"></div><div id="friend">
-<svg id="buddy" viewBox="0 0 315 156" fill="#70dfad" stroke="#20274c" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" aria-label="Smiling dinosaur">
+<svg id="buddy" viewBox="0 0 315 156" fill="#70dfad" stroke="#20274c" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round" aria-label="Lächelnder Dino">
 <path d="M47 54Q46 69 33 72Q46 74 47 90Q50 74 62 72Q50 69 47 54ZM266 29Q264 41 254 43Q264 44 266 57Q268 44 278 43Q268 41 266 29Z" fill="#ffdc53" stroke-width="3"/>
 <path d="M65 36L55 24M77 28L73 14M252 78L266 72M254 90L268 91" fill="none"/>
 <path d="M125 33Q135 -17 161 21Q189 -13 193 35Q232 22 217 62Q254 64 230 96L208 107Z" fill="#ffab52"/>
@@ -60,12 +60,12 @@
 </section>
 <div id="prompt" role="status"></div><div id="choices"></div>
 <div class="helpers">
-<button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17C9 13 5 13 5 8a7 7 0 0 1 14 0c0 5-4 5-4 9Z" fill="#ffdb58"/><path d="M10 21h4"/></svg>Hint</button>
-<button id="listen"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#86d8ff"/><path d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>Read to me</button>
+<button id="hint"><svg viewBox="0 0 24 24"><path d="M9 17C9 13 5 13 5 8a7 7 0 0 1 14 0c0 5-4 5-4 9Z" fill="#ffdb58"/><path d="M10 21h4"/></svg>Tipp</button>
+<button id="listen"><svg viewBox="0 0 24 24"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#86d8ff"/><path d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>Vorlesen</button>
 </div></main>
-<dialog id="report"><form method="dialog"><button aria-label="Close">×</button></form>
-<h2>My progress</h2><p id="summary"></p><div id="details"></div>
-<p class="fine">First try counts answers given without a hint or a retry. Stars include answers with help. Progress stays in this browser.</p></dialog>
-<p id="notice" hidden>Saving is unavailable. Progress lasts until you close this page.</p>
+<dialog id="report"><form method="dialog"><button aria-label="Schließen">×</button></form>
+<h2>Mein Fortschritt</h2><p id="summary"></p><div id="details"></div>
+<p class="fine">„Auf Anhieb“ zeigt, wie viele Aufgaben du gleich beim ersten Versuch ohne Tipp gelöst hast. Auch mit Hilfe gibt es einen Stern. Dein Fortschritt bleibt in diesem Browser gespeichert.</p></dialog>
+<p id="notice" hidden>Speichern klappt gerade nicht. Wenn du die Seite schließt oder neu lädst, geht dein Fortschritt verloren.</p>
 <script src="lessons.js"></script><script src="app.js"></script>
 </body></html>

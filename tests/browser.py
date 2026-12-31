@@ -1,4 +1,4 @@
-"""Run with Playwright and a local Chromium browser."""
+"""Mit Playwright und lokalem Chromium ausführen."""
 from shutil import which
 from sys import argv
 from playwright.sync_api import sync_playwright
@@ -11,11 +11,20 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.set_default_timeout(4000)
     page.goto(url)
+    assert page.locator('html').get_attribute('lang')=='de'
+    assert page.title()=='Mathe-Dino'
     page.click('#levels button:nth-child(2)')
     page.click('#play')
     assert page.evaluate('level===1 && activity===0')
     page.click('#hint')
     before=page.evaluate('round.task')
+    page.evaluate('''() => {
+      const old=JSON.parse(localStorage.getItem(storeKey))
+      const task=old.rounds['1-0'].task
+      task.prompt='Pick the answer'
+      task.hint='Start at the first number'
+      localStorage.setItem(storeKey,JSON.stringify(old))
+    }''')
     page.reload()
     page.click('#play')
     assert page.evaluate('round.task')==before
@@ -38,6 +47,8 @@ with sync_playwright() as pw:
     page.evaluate('''() => {
       const check=(test,detail)=>{if(!test)throw Error(detail)}
       const queue=[]
+      let spoken
+      speechSynthesis.speak=utterance=>{spoken=utterance}
       window.setTimeout=f=>queue.push(f)
       sound.click()
       for(let l=0;l<4;l++){
@@ -46,6 +57,8 @@ with sync_playwright() as pw:
           for(let index=0; index<10;index++){
             const q=round.task
             check(document.body.scrollWidth <= innerWidth,JSON.stringify(q))
+            $('#listen').click()
+            check(spoken.lang==='de-DE' && spoken.text.includes(' oder '),'Vorlesesprache')
             const btn=choices.children[q.options.indexOf(q.answer)]
             if(index===1){
               choices.children[q.options.findIndex(x=>x!==q.answer)].click()
@@ -56,7 +69,7 @@ with sync_playwright() as pw:
             if(q.helped)choices.firstChild.click()
             else queue.shift()()
           }
-          check(round.independent===9 && choices.textContent.includes('Play again'),'finish')
+          check(round.independent===9 && choices.textContent.includes('Nochmal'),'finish')
         }
       }
       check(totalStars()===320,'total')
@@ -64,4 +77,4 @@ with sync_playwright() as pw:
       check(round.stars===0 && round.total===10,'replay')
     }''')
     assert not errors,errors
-    print('Passed all 32 rounds, wrong answers, hints, reload, switching, progress and replay')
+    print('Alle 32 Runden, Fehlversuche, Tipps, Neuladen, Aufgabenwechsel, Spielstände und Neustart erfolgreich geprüft')
