@@ -15,6 +15,8 @@ with sync_playwright() as pw:
     assert page.title()=='Mathe-Dino'
     assert page.url==url
     assert page.locator('html').get_attribute('translate')=='no'
+    assert page.inner_text('#routes button:first-child').startswith('Rechnen')
+    page.click('#routes button:first-child')
     assert page.inner_text('#play b')=='Spielen'
     assert page.inner_text('#listen')=='Vorlesen'
     assert 'Gemischt' in page.inner_text('#activities')
@@ -31,6 +33,7 @@ with sync_playwright() as pw:
       localStorage.setItem(storeKey,JSON.stringify(old))
     }''')
     page.reload()
+    page.click('#routes button:first-child')
     page.click('#play')
     assert page.evaluate('round.task')==before
     page.evaluate("choices.children[round.task.options.indexOf(round.task.answer)].click()")
@@ -55,6 +58,10 @@ with sync_playwright() as pw:
       let spoken
       speechSynthesis.speak=utterance=>{spoken=utterance}
       window.setTimeout=f=>queue.push(f)
+      check(state.muted,'Stumm starten')
+      start(0,0)
+      $('#listen').click()
+      check(!spoken && $('#listen').disabled,'Stumm bleiben')
       sound.click()
       for(let l=0;l<4;l++){
         for(let a=0;a<8;a++){
@@ -67,11 +74,11 @@ with sync_playwright() as pw:
             const btn=choices.children[q.options.indexOf(q.answer)]
             if(index===1){
               choices.children[q.options.findIndex(x=>x!==q.answer)].click()
-              check(q.helped && round.stars===index,'Fehlversuch')
+              check(q.helped && !q.asked && message.textContent!==q.hint && round.stars===index,'Fehlversuch')
             }
             btn.click()
             check(round.stars===index+1,'Punktestand')
-            if(q.helped)choices.firstChild.click()
+            if(q.asked)choices.firstChild.click()
             else queue.shift()()
           }
           check(round.independent===9 && choices.textContent.includes('Nochmal'),'Rundenende')

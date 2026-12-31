@@ -2,7 +2,24 @@
 
 [Jetzt Mathe-Dino spielen](https://bojanis.github.io/MathBuddy/)
 
-Mathe-Dino ist ein kostenloses Rechenspiel für die erste Klasse. Wähle eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
+Mathe-Dino ist ein kostenloses Spiel für die erste Klasse. Auf der Startseite kannst du **Rechnen** oder **Knobeln** wählen. Es gibt keine Werbung, keine Zeitlimits und keine Pflicht, jeden Tag zu spielen.
+
+## Knobeln
+
+**Zahlenmauern** gibt es bis 10 oder bis 20. Zwei benachbarte Steine ergeben zusammen die Zahl auf dem Stein darüber. Tippe auf einen freien Stein und wähle eine Zahl ab 1. Du darfst deine Zahlen jederzeit ändern. Erst wenn die Mauer voll ist und du **Prüfen** antippst, zeigt das Spiel, welche drei Steine noch nicht zusammenpassen. Tippe auf eine der angezeigten Rechnungen, um das zugehörige Dreieck zu sehen. Unter **So geht’s** findest du zwei Beispiele mit Punkten.
+
+* **Baumeister** baut von unten nach oben.
+* **Detektiv** sucht fehlende Steine weiter unten.
+* **Profi** kennt nur die Spitze und die beiden äußeren Grundsteine.
+* **Freies Bauen** beginnt mit der Spitze. Jede passende Lösung zählt.
+
+Alle vier Varianten sind direkt spielbar. Nach drei Mauern endet die Runde. Der Spielstand wird für jede Kombination aus Zahlenraum und Variante getrennt gespeichert.
+
+**Dino-Duell** ist ein eigenes Spiel. Du und der Dino nehmt abwechselnd ein oder zwei Eier. Wer das letzte Ei nimmt, gewinnt. Wähle aus, wer anfängt und wie stark der Dino spielt. Bei **Locker** spielt er zufällig, bei **Schlau** wird er zum Ende stärker und bei **Meister** spielt er so gut wie möglich. Mit **Zug zurück** kannst du auch nach einer Niederlage mehrere Züge zurückgehen. **Nochmal** gibt dir nach einer Niederlage dieselbe Ausgangslage. Nach einem Sieg wechselt die Eierzahl.
+
+## Rechnen
+
+Wähle eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
 
 ## Gemeinsam üben
 
@@ -17,13 +34,15 @@ Eine Runde besteht aus zehn Aufgaben. Es gibt kein Zeitlimit. Fragen wie „Wie 
 
 Auf jeder Stufe stehen acht Übungen zur Wahl. Es gibt gemischte Aufgaben, Plus, Minus, Lücken zum Ausfüllen, Zahlenvergleiche, Zahlenfolgen, Sachaufgaben und das Bauen von Zahlen. Alle Stufen sind von Anfang an frei wählbar.
 
-**Vorlesen** nutzt die deutsche Sprachausgabe des Geräts, sofern verfügbar. Über das Lautsprechersymbol lassen sich die Spieltöne ein- und ausschalten.
+**Vorlesen** nutzt die deutsche Sprachausgabe des Geräts, sofern verfügbar. Das Lautsprechersymbol schaltet Spieltöne und Vorlesen gemeinsam ein oder aus. Beim ersten Besuch ist der Ton aus. Eine bereits gespeicherte Einstellung bleibt erhalten.
 
-**Tipp** hilft beim nächsten Rechenschritt. Nach einem Tipp oder einem Fehlversuch bleibt der Lösungsweg nach der richtigen Antwort sichtbar. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Nach zwei weiteren Aufgaben kommt die Aufgabe noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
+**Tipp** hilft beim nächsten Rechenschritt. Nur wenn du einen Tipp angefordert hast, bleibt der Lösungsweg nach der richtigen Antwort sichtbar. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Nach einem Fehlversuch oder Tipp kommt die Aufgabe nach zwei weiteren Aufgaben noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
 
 ## Fortschritt ansehen
 
-Tippe auf den Stern oben rechts. Die Übersicht zeigt für jede Übung die gesammelten Sterne und wie viele Aufgaben das Kind auf Anhieb ohne Tipp gelöst hat. Auch mit Hilfe gibt es einen Stern. Der Vorschlag zum Weiterüben zeigt die Übung mit dem bislang niedrigsten Anteil an sofort richtigen Antworten. Bei wenigen Aufgaben ist dieser Wert nur ein erster Anhaltspunkt.
+Tippe beim Rechnen oder auf der Startseite auf den Stern oben rechts. Für Knobelspiele werden keine Sterne vergeben. Die Übersicht zeigt für jede Übung die gesammelten Sterne und wie viele Aufgaben das Kind auf Anhieb ohne Tipp gelöst hat. Auch mit Hilfe gibt es einen Stern. Der Vorschlag zum Weiterüben zeigt die Übung mit dem bislang niedrigsten Anteil an sofort richtigen Antworten. Bei wenigen Aufgaben ist dieser Wert nur ein erster Anhaltspunkt.
+
+Eine vollständig geladene Seite lässt sich bei einer Verbindungsunterbrechung weiterspielen. Zum Öffnen und Neuladen kann eine Verbindung nötig sein. Die Sprachausgabe hängt vom Gerät ab.
 
 Der Spielstand bleibt im selben Browserprofil auf derselben Website. Er wird weder zwischen Geräten noch zwischen der Vorschau, der öffentlichen Seite und der heruntergeladenen Datei synchronisiert. Wer die Websitedaten löscht, löscht auch den Spielstand. Manche Browser schränken das Speichern bei lokalen Dateien ein. Das Spiel fragt keine Namen ab und verwendet keine Analysedienste.
 
@@ -40,3 +59,5 @@ Mit `python3 -m http.server 3000 --directory game` einen lokalen Webserver start
 Nach Änderungen an `game/index.html` mit `python3 offline.py --startseite` die Startseite aktualisieren. Mit `python3 offline.py` entsteht die eigenständige Datei `Mathe-Dino.html`. Die mitgelieferte Schrift Fredoka steht unter der [SIL Open Font License](game/OFL.txt).
 
 Mit `node tests/questions.cjs` die Aufgabenerzeugung prüfen. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.
+
+Die Knobelspiele lassen sich mit `node tests/puzzles.cjs` und bei laufendem Server mit `python3 tests/play.py` prüfen.

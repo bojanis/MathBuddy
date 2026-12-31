@@ -14,11 +14,17 @@ function shuffle(values){
 }
 
 function choicesFor(answer,max,step=1){
- const answers = new Set([answer])
- for(const n of shuffle([answer-step,answer+step,answer-1,answer+1,answer-2*step,answer+2*step])){
-  if(n>=0 && n<=max) answers.add(n)
+ // Zuerst eine mögliche Rangposition wählen, dann passende Nachbarzahlen.
+ const ranks=[0,1,2].filter(r=>answer>=r && max-answer>=2-r)
+ const rank=pick(ranks)
+ const answers=[answer]
+ for(const sign of [-1,1]){
+  const count=sign===-1?rank:2-rank
+  const offsets=[...new Set([step,1,2*step,2,3,10])]
+  const valid=offsets.map(d=>answer+sign*d).filter(n=>n>=0&&n<=max)
+  answers.push(...shuffle(valid.slice(0,3)).slice(0,count))
  }
- return shuffle([...answers].slice(0,3))
+ return shuffle(answers)
 }
 
 // Bei größeren Zahlen nur ganze Zehner verändern oder eine einstellige Zahl addieren.
@@ -127,7 +133,7 @@ function makeTask(level,kind,index,first=false){
   const gap=kind===3, story=kind===6
   answer=gap?b:total
   visual={type:level===0&&!gap?'apples':level<2?'frames':'jump',a,b,minus,gap,total,story}
-  options=first?[4,5,6]:choicesFor(answer,max,b%10===0?10:1)
+  options=choicesFor(answer,max,b%10===0?10:1)
  }
  return describeTask({kind,answer,visual,options},level)
 }
@@ -151,7 +157,7 @@ function nextTask(round,level,activity,first){
  return task
 }
 
-// Nach einem Tipp oder Fehlversuch bleibt der Lösungsweg sichtbar.
+// Nach einem Tipp bleibt der Lösungsweg sichtbar.
 function explain(q){
  const v=q.visual, n=q.answer
  if(v.type==='pair'){

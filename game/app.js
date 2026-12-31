@@ -12,7 +12,7 @@ const $ = selector => document.querySelector(selector)
 const main=$('main'), home=$('#home'), picture=$('#picture'), eq=$('#equation')
 const choices=$('#choices'), message=$('#prompt'), sound=$('#sound'), report=$('#report')
 const storeKey='math-buddy-v2'
-let state={level:0,rounds:{},last:null,muted:false}
+let state={level:0,rounds:{},last:null,muted:true}
 try{
  const saved=JSON.parse(localStorage.getItem(storeKey))
  if(saved?.rounds){
@@ -43,9 +43,11 @@ function beep(hz){
  }catch{}
 }
 sound.setAttribute('aria-pressed',!state.muted)
+$('#listen').disabled=state.muted
 sound.onclick=()=>{
  state.muted=!state.muted
  sound.setAttribute('aria-pressed',!state.muted)
+ $('#listen').disabled=state.muted
  if(state.muted) window.speechSynthesis?.cancel()
  beep(680);save()
 }
@@ -68,13 +70,7 @@ const totalStars=()=>Object.values(state.rounds).reduce((sum,r)=>sum+r.total,0)
 const star='<svg viewBox="-2 -2 56 56"><use href="#star"/></svg>'
 function starsText(n){return n+(n===1?' Stern':' Sterne')}
 function library(){
- clearTimeout(timer)
- window.speechSynthesis?.cancel()
- home.hidden=false; main.hidden=true
- $('#library').hidden=true
- $('#mascot').append($('#buddy'))
- $('#score').textContent=totalStars()
- $('#progress').setAttribute('aria-label','Fortschritt anzeigen, '+starsText(totalStars()))
+ showPage('practice',front,'Start')
  const l=state.level, a=state.lastActivity?.[l]??0
  const previous=current(l,a)
  const resume=previous && previous.stars<10
@@ -99,11 +95,10 @@ function library(){
   $('#activities').append(btn)
  })
 }
-$('.brand').onclick=$('#library').onclick=library
+$('.brand').onclick=()=>front()
 
 function start(l,a){
- clearTimeout(timer)
- window.speechSynthesis?.cancel()
+ showPage('math',library,'Übungen')
  level=l; activity=a
  const first=!state.last && level===0 && activity<=1
  state.last=[level,activity];state.level=level
@@ -114,8 +109,6 @@ function start(l,a){
  round.task??=nextTask(round,level,activity,first)
  save()
  $('#friend').append($('#buddy'))
- home.hidden=true;main.hidden=false
- $('#library').hidden=false
  $('#lesson').textContent='Stufe '+(level+1)+' · '+titles[activity]+' · Bis '+limits[level]
  window.scrollTo(0,0)
  render()
@@ -203,12 +196,13 @@ function render(){
   choices.append(btn)
  })
  message.textContent=q.prompt
- if(q.helped)hint()
+ if(q.asked)hint()
+ else if(q.helped) message.textContent='Versuch es noch mal!'
 }
 function hint(){
  if(busy)return
  const q=round.task
- q.helped=true
+ q.asked=true; q.helped=true
  message.className='explain'
  message.textContent=q.hint
  save()
@@ -216,7 +210,7 @@ function hint(){
 $('#hint').onclick=hint
 $('#listen').hidden=!window.speechSynthesis
 $('#listen').onclick=()=>{
- if(busy)return
+ if(busy||state.muted)return
  const q=round.task
  const v=q.visual
  const words=q.text.includes('=') ? (v.gap
@@ -224,7 +218,7 @@ $('#listen').onclick=()=>{
   : 'Wie viel ist '+v.a+(v.minus?' minus ':' plus ')+v.b+'?') : q.text
  const extra=v.type==='line'?v.row.join(', ').replace('?','Lücke')+'.':''
  const answers=q.options.slice(0,-1).join(', ')+' oder '+q.options.at(-1)+'?'
- const utterance=new SpeechSynthesisUtterance([words,extra,q.helped?q.hint:'',answers].filter(Boolean).join(' '))
+ const utterance=new SpeechSynthesisUtterance([words,extra,q.asked?q.hint:'',answers].filter(Boolean).join(' '))
  utterance.lang='de-DE'
  const voice=speechSynthesis.getVoices().find(v=>/^de[-_]DE$/i.test(v.lang))
  if(voice)utterance.voice=voice
@@ -239,7 +233,9 @@ function answer(btn,value){
  if(value!==q.answer){
   btn.disabled=true;btn.className='wrong';beep(215)
   ;(q.wrong??=[]).push(value)
-  hint()
+  q.helped=true
+  if(!q.asked)message.textContent='Versuch es noch mal!'
+  save()
   return
  }
  busy=true;btn.className='yes'
@@ -248,7 +244,7 @@ function answer(btn,value){
  }
  round.stars++;round.total++
  if(!q.helped)round.independent++
- else round.review.push({due:round.stars+2,task:{...q,helped:false,wrong:[]}})
+ else round.review.push({due:round.stars+2,task:{...q,asked:false,helped:false,wrong:[]}})
  score()
  message.className=''
  message.textContent=pick(['Prima!','Genau richtig!','Gut überlegt!'])
@@ -257,7 +253,7 @@ function answer(btn,value){
  if(round.stars===10)round.review.forEach(r=>r.due=Math.max(0,r.due-10))
  save()
  const advance=()=>round.stars===10?finish():render()
- if(q.helped){
+ if(q.asked){
   message.className='explain'
   message.textContent=explain(q)
   $('.helpers').hidden=true
@@ -299,4 +295,3 @@ $('#progress').onclick=()=>{
  }
  report.showModal()
 }
-library()

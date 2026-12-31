@@ -209,3 +209,193 @@ td{border-bottom:1px solid #ccc}
  #activities button{grid-template-columns:32px minmax(0,1fr);column-gap:5px}
  #activities button span{font-size:13.5px}
 }
+
+/* Startseite und Knobelspiele */
+body:not([data-page="front"]) #library{display:flex}
+body[data-page="front"] #home{max-width:880px;margin:clamp(18px,7vh,90px) auto}
+body[data-page="front"] #banner{display:flex;align-items:center;min-height:clamp(180px,30vh,280px);background:#a9eaff}
+body[data-page="front"] #subtitle{font-size:clamp(18px,2.4vw,25px);margin:10px 0 0}
+body[data-page="front"] #mascot{width:53%;right:1%;bottom:-6%}
+#routes,.modes,.arena,.wallPlay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;align-items:center}
+#routes{margin-top:30px}
+#routes button,#puzzle button,#puzzle article,#wall button{background:white;border:var(--line);border-radius:20px;box-shadow:0 4px var(--ink)}
+#routes button{display:flex;gap:15px;align-items:center;padding:clamp(17px,3vw,30px) 5%;font-size:clamp(29px,3.8vw,41px);box-shadow:inset 0 -8px #0001,0 6px var(--ink);border-radius:26px;background:#95ebbf}
+#routes button+button{background:#cbbaff}
+#routes svg{width:24%}
+#routes span{margin-left:auto;background:white;border:var(--line);width:1.2em;line-height:1;border-radius:50%;padding-bottom:.1em}
+#listen:disabled{opacity:.55;cursor:default}
+#puzzle{width:min(94%,900px);margin:clamp(10px,4vh,52px) auto 24px;text-align:center}
+#puzzle button{padding:10px 13px;font-size:19px;border-radius:16px;box-shadow:0 3px var(--ink);min-height:45px}
+#puzzle button:disabled{cursor:default}
+#puzzle button:disabled:not(.fixed,.solved){opacity:.5}
+#puzzle button.primary{background:#ffda5c;justify-content:center;min-height:52px;font-size:21px}
+#puzzle article{padding:26px;border-radius:27px}
+#puzzle h1{font-size:clamp(30px,5vw,44px)}
+#puzzle h2{margin:0;display:flex;align-items:center;justify-content:center;gap:10px}
+#puzzle p,#guide p{font-size:18px;color:#444d72}
+.modes{margin:26px auto;align-items:stretch}
+.modes h2 svg{width:54px}
+.modes article{display:flex;flex-direction:column;gap:18px}
+.picker,.actions{display:flex;gap:10px;justify-content:center;align-items:center}
+.picker button{flex:1}
+.picker[data-key=stage],#moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#puzzle .picker button{padding:9px 3px;font-size:17px;border-width:2px;box-shadow:0 2px var(--ink)}
+.picker small{display:inline-block;background:var(--ink);color:white;border-radius:50%;width:21px;line-height:21px;margin-right:6px}
+#puzzle button[aria-pressed=true]{background:#98e9c2}
+#puzzle article+article button[aria-pressed=true]{background:#d0c0ff}
+.modes .primary{margin-top:auto}
+.gameTitle{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:26px}
+.gameTitle span{font-size:18px;padding:5px 13px;border:2px solid;border-radius:36px;background:#e6dcff}
+#puzzle .board{padding:26px 8px 14px}
+#wall>div,.mini span,.samples{display:flex;justify-content:center;align-items:center;gap:8px}
+#wall>div+div{margin-top:8px}
+#puzzle #wall button{width:28%;padding:0;height:clamp(50px,9vh,84px);font-size:clamp(28px,5vh,48px);background:#e8e1ff;color:var(--ink);-webkit-text-fill-color:currentColor;opacity:1;border-radius:15px}
+#puzzle #wall .fixed{background:#a5e1fc}
+#puzzle #wall .open[aria-pressed=true]{background:#ffdc64;outline:3px solid #e78d23;outline-offset:1px}
+#puzzle #wall .conflict{box-shadow:inset 0 0 0 5px #f26879,0 3px var(--ink)}
+#puzzle #wall .solved{background:#99ebbd}
+.feedback{margin-top:15px;min-height:44px;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:17px}
+#puzzle .feedback button{font-size:16px;padding:4px 8px;min-height:38px;border-width:2px;box-shadow:none}
+#puzzle .feedback button[aria-pressed=true]{background:#ffc9cc}
+#numbers{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 9px;margin-bottom:22px}
+#numbers button{padding:0;min-height:clamp(46px,7vh,64px);font-size:clamp(22px,3.5vh,32px)}
+#puzzle #nextWall{width:80%;margin:auto}
+#guide{text-align:center}
+#guide form:last-child{float:none;display:flex;justify-content:center;margin-top:18px}
+.samples{gap:26px;margin:24px auto}
+.mini b{display:block;width:45px;line-height:40px;background:#a5e1fc;border:2px solid;border-radius:10px}
+.mini>b{background:#ffdb58;margin:0 auto 5px}
+#puzzle .ending{max-width:510px;margin:6vh auto;display:grid;justify-items:center;gap:18px}
+.ending>svg{width:110px}
+#rival #buddy{width:55%;margin:0 auto -5.2%}
+#eggs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px auto 0}
+#eggs svg,#eggs i{width:100%;aspect-ratio:1}
+#eggs i{border-radius:50%;background:#eef1f7;transform:scale(.62)}
+#eggs i.recent{background:#ffdb66;border:4px dashed var(--ink)}
+#puzzle #eggCount{font-size:24px;color:var(--ink)}
+#turn{margin:0 0 23px}
+#turn p{margin:0 0 6px}
+#moves button.take{font-size:clamp(25px,4vw,35px);min-height:74px;background:#91ddff}
+#moves button.take+button.take{background:#ffd963}
+#moves button.rewind{grid-column:span 2;justify-self:center;box-shadow:none;background:transparent;border:none}
+@media(max-width:760px){
+ body:not([data-page="front"]) .brand{display:none}
+ #library,#library:hover{position:static;transform:none;padding:7px 12px}
+ .modes{gap:16px}
+ #puzzle article{padding:16px 10px}
+ #puzzle h2{font-size:22px}
+ .modes h2 svg{width:40px}
+ #puzzle .picker button{font-size:15px}
+ #puzzle button{font-size:16px;padding:7px 9px}
+ #puzzle button.primary{font-size:18px}
+ #routes button{gap:10px}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #routes,.modes,.wallPlay,.arena{grid-template-columns:1fr;gap:18px}
+ #routes{margin:20px 0}
+ #routes button{min-height:102px;padding:14px 6%;font-size:32px;gap:18px}
+ #routes svg{width:68px}
+ body[data-page="front"] #home{margin-top:4vh}
+ body[data-page="front"] #banner{min-height:clamp(148px,23vh,208px);align-items:flex-start;padding:24px 5%}
+ body[data-page="front"] #mascot{bottom:-2%;width:61%;right:-4%}
+ #puzzle{margin:10px auto 24px;max-width:440px}
+ .gameTitle{margin-bottom:14px}
+ .modes{margin:14px auto}
+ .modes article{gap:12px}
+ #puzzle .board{padding:14px 5px 7px}
+ #puzzle #wall button{height:clamp(42px,7.3svh,65px);font-size:30px}
+ #numbers{margin:0 6px 16px;gap:10px 8px}
+ #numbers button{min-height:clamp(42px,6svh,56px);font-size:22px;padding:0}
+ #puzzle .feedback button{font-size:14px;padding:4px}
+ .feedback{margin-top:9px;min-height:40px;font-size:16px}
+ #rival #buddy{width:45%;margin-bottom:-4.3%}
+ #eggs{max-width:290px;gap:3px}
+ #turn{margin-bottom:12px}
+ #moves{gap:6px 10px}
+ #moves button.take{min-height:56px}
+ #puzzle .primary{min-height:44px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ header{padding:6px 3%}
+ .brand{font-size:24px}
+ .brand svg,.badge,#sound{height:38px}
+ #sound{width:38px}
+ .badge{font-size:16px}
+ .badge svg{width:24px}
+ body:not([data-page="front"]) .brand{display:none}
+ #library,#library:hover{position:static;transform:none;padding:5px 12px}
+ body[data-page="front"] #home{margin:6px auto}
+ body[data-page="front"] #banner{min-height:0;height:34svh;padding:6px 4%;align-items:center}
+ body[data-page="front"] #mascot{width:34%;bottom:-9%}
+ body[data-page="front"] h1{font-size:30px}
+ body[data-page="front"] #subtitle{font-size:18px;margin:3px 0}
+ #routes{margin-top:14px;gap:16px}
+ #routes button{padding:8px 5%;font-size:27px}
+ #routes svg{width:20%}
+ #puzzle{margin:4px auto 8px}
+ .gameTitle{margin-bottom:7px}
+ #puzzle .gameTitle h2,.gameTitle span{font-size:17px}
+ .gameTitle span{padding:2px 9px}
+ #puzzle article,#puzzle .board{padding:8px 5px}
+ #puzzle .modes article{gap:9px;padding:10px}
+ #puzzle button,#puzzle button.primary{padding:3px 6px;font-size:16px;min-height:40px}
+ #puzzle .picker button{padding:4px;font-size:14px;min-height:36px}
+ #puzzle #wall button{height:clamp(36px,14svh,58px);border-radius:10px;font-size:25px}
+ #puzzle .feedback button{font-size:14px;padding:3px;min-height:31px}
+ .feedback{font-size:15px;margin-top:9px;min-height:34px}
+ #numbers{gap:7px;margin:0 0 10px}
+ #numbers button{font-size:20px;min-height:min(11.5svh,48px);border-radius:11px}
+ #rival #buddy{width:34%;margin-bottom:-3.24%}
+ #eggs{max-width:min(100%,65svh);margin-top:3px;gap:2px}
+ #puzzle #eggCount{font-size:17px}
+ #turn{margin-bottom:12px}
+ #puzzle .ending{margin:10px auto;gap:7px}
+ .ending>svg{width:75px}
+ #friend,.deco{display:none}
+ main{width:95%;margin:auto;min-height:0;display:grid;grid-template-columns:54% 44%;gap:8px 2%;padding:4px 0}
+ #lesson{grid-column:span 2;font-size:16px;margin:0}
+ #card{grid-column:1;grid-row:2/5;width:100%;padding:12px 4px;border-radius:22px}
+ #equation,#equation.wide{font-size:clamp(32px,9svh,45px);gap:8px}
+ #equation.words{font-size:clamp(18px,5svh,22px)}
+ #picture{margin-top:10px;gap:8px;min-height:40px;font-size:23px}
+ .apple{max-width:min(4vw,38px)}
+ .apple span{font-size:16px}
+ .group{gap:2px}
+ .frame i{width:4vw}
+ .compare .blocks,.blocks{--unit:min(1.5vw,2.2svh)}
+ .jump,.line{font-size:25px}
+ #prompt,#prompt.explain{margin:0;font-size:17px}
+ #prompt:before,#prompt:after{display:none}
+ #choices{gap:9px;width:100%}
+ #choices button{font-size:35px;height:66px;border-radius:16px}
+ #choices button.end{font-size:17px}
+ .helpers{margin:8px 0;gap:10px}
+ .helpers button{font-size:15px;padding:8px 11px}
+}
+body[data-page="front"] #banner>div:first-child{width:100%}
+body[data-page="front"] #subtitle{max-width:51%}
+.mini em{display:flex;justify-content:center;gap:2px;padding-bottom:7px}
+.mini i{width:8px;height:8px;border-radius:50%;background:#c03263}
+.mini i.green{background:#08775a}
+.mini>b{width:70px}
+.mini b{line-height:33px}
+#puzzle #wall .conflict{outline:2px dashed #aa2342;outline-offset:-5px}
+@media(max-height:760px) and (orientation:portrait){
+ body[data-page="hub"] h1{display:none}
+ .modes{gap:12px;margin:6px auto}
+ #puzzle .modes article{padding:9px 10px;gap:9px}
+ .modes h2 svg{width:32px}
+ .modes p{font-size:16px}
+ #puzzle .picker button{padding:5px 3px;min-height:40px}
+ #puzzle .modes button.primary{min-height:42px}
+ #eggs{max-width:min(40svh,260px)}
+ #puzzle .nest article{padding:9px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body[data-page="hub"] h1{display:none}
+ .modes{margin:8px auto}
+ #puzzle .modes article{gap:7px}
+ .modes h2 svg{width:28px}
+ #puzzle .modes p{font-size:15px}
+ body[data-page="front"] #mascot{max-width:72svh}
+}
