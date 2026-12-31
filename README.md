@@ -1,6 +1,6 @@
 # Mathe-Dino
 
-[Jetzt Mathe-Dino spielen](https://bojanis.github.io/MathBuddy/game/)
+[Jetzt Mathe-Dino spielen](https://bojanis.github.io/MathBuddy/)
 
 Mathe-Dino ist ein kostenloses Rechenspiel für die erste Klasse. Wähle eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
 
@@ -35,8 +35,8 @@ Der Spielstand bleibt im selben Browserprofil auf derselben Website. Er wird wed
 
 ## Technische Hinweise
 
-Mit `python3 -m http.server 3000 --directory game` einen lokalen Webserver starten und http://localhost:3000/ aufrufen. GitHub Pages veröffentlicht das Hauptverzeichnis des Zweigs `main`. Die Startseite leitet zum Spiel weiter.
+Mit `python3 -m http.server 3000 --directory game` einen lokalen Webserver starten und http://localhost:3000/ aufrufen. GitHub Pages veröffentlicht das Hauptverzeichnis des Zweigs `main`. Die Startseite öffnet das Spiel direkt. Auch der bisherige Pfad `/MathBuddy/game/` bleibt erreichbar. Beide Adressen verwenden im selben Browser denselben Spielstand.
 
-Mit `python3 offline.py` entsteht die eigenständige Datei `Mathe-Dino.html`. Die mitgelieferte Schrift Fredoka steht unter der [SIL Open Font License](game/OFL.txt).
+Nach Änderungen an `game/index.html` mit `python3 offline.py --startseite` die Startseite aktualisieren. Mit `python3 offline.py` entsteht die eigenständige Datei `Mathe-Dino.html`. Die mitgelieferte Schrift Fredoka steht unter der [SIL Open Font License](game/OFL.txt).
 
 Mit `node tests/questions.cjs` die Aufgabenerzeugung prüfen. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.

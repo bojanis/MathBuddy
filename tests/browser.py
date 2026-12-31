@@ -13,6 +13,11 @@ with sync_playwright() as pw:
     page.goto(url)
     assert page.locator('html').get_attribute('lang')=='de'
     assert page.title()=='Mathe-Dino'
+    assert page.url==url
+    assert page.locator('html').get_attribute('translate')=='no'
+    assert page.inner_text('#play b')=='Spielen'
+    assert page.inner_text('#listen')=='Vorlesen'
+    assert 'Gemischt' in page.inner_text('#activities')
     page.click('#levels button:nth-child(2)')
     page.click('#play')
     assert page.evaluate('level===1 && activity===0')
@@ -21,8 +26,8 @@ with sync_playwright() as pw:
     page.evaluate('''() => {
       const old=JSON.parse(localStorage.getItem(storeKey))
       const task=old.rounds['1-0'].task
-      task.prompt='Pick the answer'
-      task.hint='Start at the first number'
+      task.prompt='???'
+      task.hint='???'
       localStorage.setItem(storeKey,JSON.stringify(old))
     }''')
     page.reload()
@@ -62,19 +67,19 @@ with sync_playwright() as pw:
             const btn=choices.children[q.options.indexOf(q.answer)]
             if(index===1){
               choices.children[q.options.findIndex(x=>x!==q.answer)].click()
-              check(q.helped && round.stars===index,'wrong answer')
+              check(q.helped && round.stars===index,'Fehlversuch')
             }
             btn.click()
-            check(round.stars===index+1,'score')
+            check(round.stars===index+1,'Punktestand')
             if(q.helped)choices.firstChild.click()
             else queue.shift()()
           }
-          check(round.independent===9 && choices.textContent.includes('Nochmal'),'finish')
+          check(round.independent===9 && choices.textContent.includes('Nochmal'),'Rundenende')
         }
       }
-      check(totalStars()===320,'total')
+      check(totalStars()===320,'Gesamtstand')
       start(0,0)
-      check(round.stars===0 && round.total===10,'replay')
+      check(round.stars===0 && round.total===10,'Wiederholung')
     }''')
     assert not errors,errors
     print('Alle 32 Runden, Fehlversuche, Tipps, Neuladen, Aufgabenwechsel, Spielstände und Neustart erfolgreich geprüft')
