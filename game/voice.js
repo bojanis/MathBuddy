@@ -246,7 +246,7 @@ function topicResult(q){
 function announceTopic(){
  const q=lesson.tasks[lesson.index]
  const same=lesson.tasks.slice(0,lesson.index).some(t=>!!t.pictures===!!q.pictures&&!!t.dots===!!q.dots)
- const familiar=lesson.mixed?false:lesson.total-lesson.index-Number(!!q.solved)>=6
+ const familiar=lesson.mixed?familiarMath()&&lesson.position<10:lesson.total-lesson.index-Number(!!q.solved)>=6
  const full=lesson.mixed?q.intro:!same&&!familiar
  if(q.solved){
   guide(topicResult(q),'.studyCard',false)

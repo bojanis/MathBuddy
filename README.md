@@ -23,7 +23,7 @@ Alle vier Varianten sind direkt spielbar. Nach drei Mauern endet die Runde. Der 
 
 Unter **Stufen** wählst du eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
 
-**Gemischt** verbindet fünf Stufenaufgaben mit fünf Aufgaben aus den Themen. Die Reihenfolge wechselt. Ähnliche Eingaben kommen in kleinen Gruppen. Eine Hand bedeutet Antippen, ein Tastenfeld bedeutet Zahlen eingeben. Ein Pfeil zum Haken erinnert ans Prüfen. Eine Aufgabe lädt zum Knobeln ein. Ab Stufe 2 kann nach mehreren selbständigen Lösungen eine weitere Rechnung über einen Zehner dazukommen.
+**Gemischt** verbindet fünf Stufenaufgaben mit fünf Aufgaben aus den Themen. Die Reihenfolge wechselt. Ähnliche Eingaben kommen in kleinen Gruppen. Eine Hand bedeutet Antippen, ein Tastenfeld bedeutet Zahlen eingeben. Ein Pfeil zum Haken erinnert ans Prüfen. Eine Aufgabe lädt zum Knobeln ein. In Stufe 2 beginnt Gemischt mit einem Zehnerübergang pro Runde. Wer diese Aufgaben auf Anhieb ohne Hilfe löst, bekommt nach und nach drei oder vier pro Runde. Nach Fehlern oder Tipps werden es wieder weniger. Wiederholungen zählen dabei nicht als neue Versuche. In den Stufen 3 und 4 kann nach mehreren selbständigen Lösungen eine weitere Rechnung über einen Zehner dazukommen.
 
 Pro Stufe merkt sich Gemischt die letzten 30 Aufgaben, damit sie möglichst selten erneut auftauchen. Nach einem Fehler oder Tipp kommt die Aufgabe frühestens nach zwei anderen Aufgaben zurück. Das kann die Mischung verschieben. Auch angefangene Eingaben bleiben gespeichert. Die Sterne zählen nur für Gemischt. Deine eigenen Themenrunden laufen unabhängig davon weiter.
 

@@ -150,6 +150,29 @@ with sync_playwright() as pw:
       state.rounds={};book.rounds={};front()
     }''')
     p.add_script_tag(content=(Path(__file__).parent/'solve.js').read_text())
+    # Nach zwei gemischten Runden bleibt der Pfeil auf Wunsch hörbar.
+    ev("""() => {
+      for(let n=0;n<3;n++){
+        start(1,0)
+        for(let i=0;i<10;i++){
+          const q=round.task
+          if(!q.id){
+            choices.children[q.options.indexOf(q.answer)].click()
+            showRoundTask()
+            continue
+          }
+          solveStudy(q)
+          const line=i===9?phrases.done:phrases.continue
+          if(!pending.text.includes('Richtig')||pending.text.includes(line)!==(n<2||i===9)){
+            throw Error('Gemischt, Runde '+(n+1)+' / '+pending.text)
+          }
+          $('#ear').click()
+          if(!pending.text.includes(line))throw Error('Pfeil wiederholen')
+          $('[data-next]').click()
+        }
+      }
+      state.rounds={};front()
+    }""")
     walkthrough="""silent=>{
       const check=(v,why)=>{if(!v)throw Error(why)}
       const hears=text=>check(silent?!pending:pending?.text.includes(text),text+' / '+pending?.text)

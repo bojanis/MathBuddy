@@ -48,6 +48,10 @@ function mixedState(r){
 function mixedPlan(m,level,first){
  // Zwei kleine Themenblöcke halten die Wechsel der Bedienung überschaubar.
  const basics=shuffle([1,2,...shuffle([3,4,5,6,7]).slice(0,3)])
+ // Ab drei Übergängen braucht es neben Plus und Minus eine Lücke oder Geschichte.
+ if(level===1&&m.tenPoints>=6&&!basics.includes(3)&&!basics.includes(6)){
+  basics[basics.findIndex(k=>k>2)]=pick([3,6])
+ }
  const allowed=basics.filter(k=>k!==m.last&&k!==m.opener)
  const opener=first?1:pick(allowed)
  basics.splice(basics.indexOf(opener),1)
@@ -57,9 +61,18 @@ function mixedPlan(m,level,first){
  keys.splice(pick([0,2]),0,'think')
  const cut=from(1,3),end=from(cut+1,5)
  const slots=[...basics.slice(0,cut),...a,...basics.slice(cut,end),...b,...basics.slice(end)]
- // Eine zweite Denkaufgabe mit Zehnerübergang erst nach mehreren selbständigen Lösungen.
- const stretch=(level===1?[1,2]:[1]).filter(k=>k!==opener)
- m.extra=level>0&&stretch.length&&m.results.filter(Boolean).length>=6?pick(stretch):null
+ if(level===1){
+  // Erst Plus und Minus, später auch Lücken und Geschichten. Die bereits
+  // ausgelosten fünf Stufenaufgaben und fünf Themen bleiben erhalten.
+  const sums=shuffle([1,2])
+  if(sums[0]===opener)sums.reverse()
+  const others=basics.filter(k=>k===3||k===6)
+  const target=1+Math.floor((m.tenPoints??0)/3)
+  m.crossings=[...sums,...others].slice(0,target)
+  m.extra=null
+ }else{
+  m.extra=level>1&&opener!==1&&m.results.filter(Boolean).length>=6?1:null
+ }
  return slots
 }
 function mixedPools(level,slot){
@@ -98,15 +111,24 @@ function mixedArithmetic(level,kind,first,stretch){
  const crosses=v.b<10&&(v.minus?v.b>v.a%10&&v.a%10!==0:v.b+v.a%10>10)
  if(crosses===stretch)return q
 }
+function crossesTen(q){
+ if(q.bridge)return true
+ if(q.id==='double')return q.answer[0]>10&&q.answer[0]<20
+ const v=q.visual
+ return !!v&&(v.minus?v.a>10&&v.total<10:v.a<10&&v.b<10&&v.total>10)
+}
 function freshMixed(r,level,slot,first){
  const m=r.mix,math=typeof slot==='number'
  const pool=math?[slot,...shuffle([1,2,3,4,5,6,7]).filter(k=>k!==slot)]:shuffle(mixedPools(level,slot))
  // Bevorzugt länger nicht gespielte Themen, ohne eine feste Rotation.
  if(!math)pool.sort((a,b)=>m.used.includes(a)-m.used.includes(b))
  for(const id of pool){
+  // Alte, angefangene Runden behalten ihren bisherigen Plan.
+  const stretch=m.crossings?m.crossings.includes(id):m.extra===id
   for(let i=0;i<36;i++){
-   const q=math?mixedArithmetic(level,id,first,m.extra===id):mixedTopic(id,level,slot,m.seen[id])
+   const q=math?mixedArithmetic(level,id,first,stretch):mixedTopic(id,level,slot,m.seen[id])
    if(!q)continue
+   if(m.crossings?.length===0&&crossesTen(q))continue
    if(m.last===mixType(q)||m.types.includes(mixType(q)))break
    if(!r.recent.includes(mixKey(q)))return q
   }
@@ -162,6 +184,19 @@ function markMixed(r,q,helped){
  m.mode=mixControl(q)
  m.seen[mixSkill(q)]=true
  m.results=[...m.results,!helped].slice(-8)
+ if(m.crossings&&crossesTen(q)){
+  // Auch Verdoppeln, die beiden Sprünge und Rückfragen belegen einen Platz.
+  // Nur der erste Versuch zählt für die nächste Runde.
+  const index=m.crossings.indexOf(mixType(q))
+  if(index>=0)m.crossings.splice(index,1)
+  else m.crossings.pop()
+  if(!m.retry){
+   // Nach drei selbständigen Lösungen steigt das Ziel um eins. Bei Hilfe
+   // jetzt schon Platz für die Wiederholung lassen.
+   m.tenPoints=Math.max(0,Math.min(10,(m.tenPoints??0)+(helped?-2:1)))
+   if(helped)m.crossings.pop()
+  }
+ }
  // Jede verpasste Aufgabe kommt wieder. Bei großer Nachfrage bekommen
  // zunächst die noch nie wiederholten Aufgaben ihren zweiten Versuch.
  if(!helped||m.retry&&r.review.length>=3)return

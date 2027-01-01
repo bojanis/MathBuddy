@@ -73,4 +73,33 @@ for(let level=0;level<4;level++){
  }
  for(const id of ['clock','money','mirror','pattern','pay'])assert(topics.has(id),id)
 }
+// In Stufe 2 zählen nur neue Aufgaben, die wirklich über die 10 führen.
+// Nach jedem Schritt den gespeicherten Zustand laden.
+let r={recent:[],review:[],stars:0}
+let fourth=false
+for(let n=0;n<40;n++){
+ let fresh=0
+ const struggling=n>=20
+ for(r.stars=0;r.stars<10;){
+  const q=nextTask(r,1,0),v=q.visual
+  const crossing=!!(v&&(v.a-10)*(v.total-10)<0||q.bridge||
+   q.id==='double'&&q.answer[0]>10&&q.answer[0]<20)
+  const before=r.mix.tenPoints??0
+  if(crossing&&!r.mix.retry)fresh++
+  const helped=struggling&&crossing&&!r.mix.retry
+  r.stars++
+  markMixed(r,q,helped)
+  if(!crossing||r.mix.retry)assert.equal(r.mix.tenPoints??0,before)
+  r=JSON.parse(JSON.stringify(r))
+ }
+ if(n<6)assert.equal(fresh,[1,1,1,2,2,3][n])
+ if(n>=6&&!struggling){
+  assert(fresh===3||fresh===4)
+  fourth||=fresh===4
+ }
+ if(n>=30)assert(fresh<=1)
+ r.review.forEach(item=>item.due=Math.max(0,item.due-10))
+}
+assert(fourth)
+assert.equal(r.mix.tenPoints,0)
 console.log(count+' gemischte Aufgaben auf vier Stufen geprüft')
