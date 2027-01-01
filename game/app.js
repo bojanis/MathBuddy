@@ -68,11 +68,14 @@ const icons=[
 ]
 const colors=['#fff1c1','#d4f9e8','#ffe0eb','#eae2ff','#d9f3ff','#ffe8d2','#ffe1ec','#dbf7eb']
 const current=(l,a)=>state.rounds[l+'-'+a]
-const totalStars=()=>Object.values(state.rounds).reduce((sum,r)=>sum+r.total,0)
+const totalStars=()=>Object.values(state.rounds).reduce((sum,r)=>sum+r.total,topicStars())
 const star='<svg viewBox="-2 -2 56 56"><use href="#star"/></svg>'
 function starsText(n){return n+(n===1?' Stern':' Sterne')}
 function library(){
  showPage('practice',front,'Start')
+ $('#byLevel').setAttribute('aria-pressed',!book.active)
+ $('#byTopic').setAttribute('aria-pressed',!!book.active)
+ if(book.active)return topicMenu()
  const l=state.level, a=state.lastActivity?.[l]??0
  const previous=current(l,a)
  const resume=previous && previous.stars<10
@@ -100,6 +103,7 @@ function library(){
 $('.brand').onclick=()=>front()
 
 function start(l,a){
+ if(book.active)setPath(false)
  showPage('math',library,'Übungen')
  level=l; activity=a
  const first=!state.last && level===0 && activity<=1
@@ -179,7 +183,7 @@ function score(){
 function render(){
  busy=false;score()
  const q=round.task,v=q.visual
- $('.helpers').hidden=false
+ $('main .helpers').hidden=false
  eq.className='';message.className=''
  picture.replaceChildren()
  if(q.text.includes('=')){
@@ -218,12 +222,14 @@ $('#speakNow').onclick=()=>{
  readTask()
 }
 $('#listen').onclick=()=>{
- if(busy)return
+ if(busy&&!main.hidden)return
  if(state.muted)$('#audioChoice').showModal()
  else readTask()
 }
 function readTask(){
- if(busy||state.muted)return
+ if(state.muted)return
+ if(!$('#study').hidden)return speakGerman(topicSpeech())
+ if(busy)return
  const q=round.task
  const v=q.visual
  const words=q.text.includes('=') ? (v.gap
@@ -231,7 +237,10 @@ function readTask(){
   : 'Wie viel ist '+v.a+(v.minus?' minus ':' plus ')+v.b+'?') : q.text
  const extra=v.type==='line'?v.row.join(', ').replace('?','Lücke')+'.':''
  const answers=q.options.slice(0,-1).join(', ')+' oder '+q.options.at(-1)+'?'
- const utterance=new SpeechSynthesisUtterance([words,extra,q.asked?q.hint:'',answers].filter(Boolean).join(' '))
+ speakGerman([words,extra,q.asked?q.hint:'',answers].filter(Boolean).join(' '))
+}
+function speakGerman(text){
+ const utterance=new SpeechSynthesisUtterance(text)
  utterance.lang='de-DE'
  const voice=speechSynthesis.getVoices().find(v=>/^de[-_]DE$/i.test(v.lang))
  if(voice)utterance.voice=voice
@@ -269,7 +278,7 @@ function answer(btn,value){
  if(q.asked){
   message.className='explain'
   message.textContent=explain(q)
-  $('.helpers').hidden=true
+  $('main .helpers').hidden=true
   choices.innerHTML='<button class="end yes">Weiter ›</button>'
   choices.firstChild.onclick=advance
  }else timer=setTimeout(advance,1250)
@@ -277,7 +286,7 @@ function answer(btn,value){
 function finish(){
  eq.className='words';eq.textContent='10 Sterne! Geschafft!'
  picture.innerHTML=star.repeat(10)
- $('.helpers').hidden=true
+ $('main .helpers').hidden=true
  message.textContent='Noch eine Runde?'
  choices.innerHTML='<button>Nochmal</button><button>'+(level<3?'Nächste Stufe':'Übungen')+'</button>'
  for(const btn of choices.children)btn.className='end'
@@ -306,5 +315,6 @@ $('#progress').onclick=()=>{
   btn.onclick=()=>{report.close();start(l,a)}
   $('#details').prepend(btn)
  }
+ topicReport()
  report.showModal()
 }

@@ -29,7 +29,11 @@ function showPage(name,back,label){
  home.hidden=!['front','practice'].includes(name)
  routes.hidden=name!=='front'
  $('#practice').hidden=name!=='practice'
- puzzle.hidden=!home.hidden||!main.hidden
+ $('#study').hidden=name!=='study'
+ $('#paths').hidden=name!=='practice'
+ $('#topics').hidden=true
+ $('#banner').hidden=false
+ puzzle.hidden=!home.hidden||!main.hidden||name==='study'
  $('#play').hidden=name!=='practice'
  $('#progress').hidden=!puzzle.hidden
  $('#mascot').append($('#buddy'))

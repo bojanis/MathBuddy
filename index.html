@@ -4,7 +4,7 @@
 <meta name="description" content="Mit Mathe-Dino spielerisch rechnen lernen. Rechnen, Zahlenmauern und Dino-Duell für die erste Klasse.">
 <meta name="apple-mobile-web-app-title" content="Mathe-Dino">
 <meta name="google" content="notranslate">
-<link rel="stylesheet" href="game/style.css?v=knobel-2">
+<link rel="stylesheet" href="game/style.css?v=themen-1">
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -33,12 +33,15 @@
     <div id="mascot"></div>
   </section>
   <div id="routes" hidden></div>
+  <div id="paths" hidden><button id="byLevel">Stufen</button><button id="byTopic">Themen · 1. Klasse</button></div>
+  <div id="topics" hidden></div>
   <div id="practice">
   <h2>Wähle eine Stufe</h2>
   <div id="levels"></div>
   <h2>Was möchtest du üben?</h2>
   <div id="activities"></div></div>
 </div>
+<section id="study" hidden></section>
 <section id="puzzle" hidden></section>
 <dialog id="guide"><form method="dialog"><button aria-label="Schließen">×</button></form>
 <div id="example"></div><form method="dialog"><button class="primary">Alles klar!</button></form></dialog>
@@ -87,5 +90,5 @@
 <h2>Mein Fortschritt</h2><p id="summary"></p><div id="details"></div>
 <p class="fine">„Auf Anhieb“ zeigt, wie viele Aufgaben du gleich beim ersten Versuch ohne Tipp gelöst hast. Auch mit Hilfe gibt es einen Stern. Dein Fortschritt bleibt in diesem Browser gespeichert.</p></dialog>
 <p id="notice" hidden>Speichern klappt gerade nicht. Wenn du die Seite schließt oder neu lädst, geht dein Fortschritt verloren.</p>
-<script src="game/lessons.js?v=knobel-2"></script><script src="game/puzzles.js?v=knobel-2"></script><script src="game/app.js?v=knobel-2"></script><script src="game/play.js?v=knobel-2"></script>
+<script src="game/lessons.js?v=themen-1"></script><script src="game/puzzles.js?v=themen-1"></script><script src="game/topics.js?v=themen-1"></script><script src="game/app.js?v=themen-1"></script><script src="game/study.js?v=themen-1"></script><script src="game/play.js?v=themen-1"></script>
 </body></html>

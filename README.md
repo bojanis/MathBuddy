@@ -21,9 +21,24 @@ Alle vier Varianten sind direkt spielbar. Nach drei Mauern endet die Runde. Der 
 
 ## Rechnen
 
-Wähle eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
+Unter **Stufen** wählst du eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
 
-## Gemeinsam üben
+### Themen · 1. Klasse
+
+Hier wählst du das Thema selbst. Du kannst direkt mit jeder der 31 Übungen beginnen und jederzeit wechseln. Nach drei Aufgaben ist die Runde zu Ende. Mit **Themen** kommst du zur Auswahl zurück. **Noch mal** beginnt eine neue Runde. Bei angefangenen Übungen steht **Weiter**. Auch eingegebene Zahlen, gelegtes Geld und angefangene Spiegelbilder bleiben erhalten.
+
+| Bereich | Was du ausprobieren kannst |
+|---|---|
+| Zahlen | Punkte zählen, Nachbarzahlen finden, ordnen, Mengen und Zahlen vergleichen, auf 10 ergänzen und Zahlen in zwei positive Teile zerlegen |
+| Bis 10 | Bis 5 rechnen, Nachbaraufgaben lösen, tauschen, umkehren, Zahlenzüge ergänzen und Plus-Tabellen lesen |
+| Bis 20 | Über die 10 und unter die 10 rechnen, verwandte Aufgaben entdecken, verdoppeln, halbieren und gerade oder ungerade Zahlen erkennen |
+| Zehner | Zehnerstäbe zählen, ganze Zehner bis 100 vergleichen, Reihen ergänzen, addieren und subtrahieren |
+| Alltag | Volle, halbe und Viertelstunden ablesen, Euro oder Cent zählen, passend bezahlen und Säulendiagramme lesen |
+| Formen | Grundformen finden, die Lage eines Eis beschreiben, Muster fortsetzen und ein Bild spiegeln |
+
+Tippe auf ein Fragezeichen, um das Feld zu wählen. Mit **Prüfen** vergleichst du deine Lösung. Beim Bezahlen darfst du Münzen und Scheine mehrmals nehmen. Beim Zerlegen zählen verschiedene Lösungen. Beim Halbieren änderst du beide Teile gleichzeitig. Hilfe gibt es mit **Tipp**. Der Stern oben zeigt auch die Ergebnisse der Themenrunden.
+
+### Gemeinsam in den Stufen üben
 
 Eine Runde besteht aus zehn Aufgaben. Es gibt kein Zeitlimit. Fragen wie „Wie hast du das herausgefunden?“ helfen Kindern, ihren Rechenweg zu erklären.
 
@@ -59,6 +74,8 @@ Der Spielstand bleibt im selben Browserprofil auf derselben Website. Er wird wed
 Mit `python3 -m http.server 3000 --directory game` einen lokalen Webserver starten und http://localhost:3000/ aufrufen. GitHub Pages veröffentlicht das Hauptverzeichnis des Zweigs `main`. Die Startseite öffnet das Spiel direkt. Auch der bisherige Pfad `/MathBuddy/game/` bleibt erreichbar. Beide Adressen verwenden im selben Browser denselben Spielstand.
 
 Nach Änderungen an `game/index.html` mit `python3 offline.py --startseite` die Startseite aktualisieren. Mit `python3 offline.py` entsteht die eigenständige Datei `Mathe-Dino.html`. Die mitgelieferte Schrift Fredoka steht unter der [SIL Open Font License](game/OFL.txt).
+
+Mit `node tests/topics.cjs` und bei laufendem Server mit `python3 tests/study.py` die neuen Themen prüfen.
 
 Mit `node tests/questions.cjs` die Aufgabenerzeugung prüfen. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.
 
