@@ -23,9 +23,13 @@ Alle vier Varianten sind direkt spielbar. Nach drei Mauern endet die Runde. Der 
 
 Unter **Stufen** wählst du eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
 
-**Gemischt** verbindet fünf Stufenaufgaben mit fünf Aufgaben aus den Themen. Die Reihenfolge wechselt. Ähnliche Eingaben kommen in kleinen Gruppen. Eine Hand bedeutet Antippen, ein Tastenfeld bedeutet Zahlen eingeben. Ein Pfeil zum Haken erinnert ans Prüfen. Eine Aufgabe lädt zum Knobeln ein. In Stufe 2 beginnt Gemischt mit einem Zehnerübergang pro Runde. Wer diese Aufgaben auf Anhieb ohne Hilfe löst, bekommt nach und nach drei oder vier pro Runde. Nach Fehlern oder Tipps werden es wieder weniger. Wiederholungen zählen dabei nicht als neue Versuche. In den Stufen 3 und 4 kann nach mehreren selbständigen Lösungen eine weitere Rechnung über einen Zehner dazukommen.
+**Gemischt** verbindet fünf Stufenaufgaben mit fünf Aufgaben aus den Themen. Die Reihenfolge wechselt. Ähnliche Eingaben kommen in kleinen Gruppen. Eine Hand bedeutet Antippen, ein Tastenfeld bedeutet Zahlen eingeben. Ein Pfeil zum Haken erinnert ans Prüfen. Eine Aufgabe lädt zum Knobeln ein. In den Stufen 3 und 4 kann nach mehreren selbständigen Lösungen eine weitere Rechnung über einen Zehner dazukommen.
 
 Pro Stufe merkt sich Gemischt die letzten 30 Aufgaben, damit sie möglichst selten erneut auftauchen. Nach einem Fehler oder Tipp kommt die Aufgabe frühestens nach zwei anderen Aufgaben zurück. Das kann die Mischung verschieben. Auch angefangene Eingaben bleiben gespeichert. Die Sterne zählen nur für Gemischt. Deine eigenen Themenrunden laufen unabhängig davon weiter.
+
+**Zehnerübergänge in Stufe 2 · Gemischt** beginnen mit einer Aufgabe pro Runde. Wer sie auf Anhieb löst, bekommt nach und nach drei oder vier. Wenn es schwerfällt, sind es insgesamt eine oder zwei, einschließlich Wiederholungen, Verdopplungen wie 6 + 6 und Aufgaben in zwei Schritten. Was nicht mehr in die Runde passt, wartet. Eine mit **Tipp** fehlerfrei gelöste Aufgabe kann einmal wiederkommen. Sie verändert die Schwierigkeit nicht.
+
+Nach einem Fehler gibt es einen neuen Versuch. Passiert dabei wieder ein Fehler, ruht die Rechnung mindestens drei ganze Runden und bis zu einem späteren Kalendertag auf diesem Gerät. Auch nach einem weiteren Fehler gilt dieselbe Pause. Pro Runde kommt höchstens eine ruhende Rechnung zurück. Dazwischen können kleinere Schritte wie 8 + 2 und 10 + 3 oder 14 − 4 und 10 − 2 einen Rechenplatz einnehmen. Die fünf Themenaufgaben bleiben erhalten.
 
 ### Themen · 1. Klasse
 
@@ -91,7 +95,7 @@ Nach Änderungen an `game/index.html` mit `python3 offline.py --startseite` die 
 
 Mit `node tests/topics.cjs` und bei laufendem Server mit `python3 tests/study.py` die neuen Themen prüfen.
 
-Mit `node tests/questions.cjs` die Aufgabenerzeugung und mit `node tests/mixed.cjs` die Mischung über mehrere Runden prüfen. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.
+Mit `node tests/questions.cjs` die Aufgabenerzeugung und mit `node tests/mixed.cjs` die Mischung über mehrere Runden prüfen. Mit `node tests/crossings.cjs` die Zehnerübergänge, Pausen und Wiederholungen bei unterschiedlichen Fehlerquoten simulieren. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.
 
 Die Knobelspiele lassen sich mit `node tests/puzzles.cjs` und bei laufendem Server mit `python3 tests/play.py` prüfen.
 

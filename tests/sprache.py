@@ -178,6 +178,24 @@ with sync_playwright() as pw:
       const hears=text=>check(silent?!pending:pending?.text.includes(text),text+' / '+pending?.text)
       const tap=s=>{const b=$(s);check(b&&!b.disabled,s);b.click()}
       const sayCount=logVoice.length
+      // Beide kleinen Schritte benutzen die bekannten Fragen, Tipps und Lösungen.
+      start(1,0)
+      for(const [a,b,minus] of [[8,5,false],[14,6,true]]){
+        const task={kind:minus?2:1,visual:{a,b,minus}}
+        const steps={mix:{ten:{number:2},last:4,crossings:[]},recent:[],
+          review:[{task,afterRound:5,afterDay:localDay(),part:0}]}
+        for(const [x,y] of [[a,Math.abs(a-10)],[10,b-Math.abs(a-10)]]){
+          steps.mix.ten.small=false
+          const q=round.task=smallStep(steps,4)
+          showRoundTask()
+          hears('Wie viel ist '+x+(minus?' minus ':' plus ')+y+'?')
+          tap('#listen');hears(phrases.choose)
+          tap('#hint');hears(mathHint(q))
+          choices.children[q.options.indexOf(q.answer)].click()
+          hears(spokenSolution(explain(q)))
+        }
+      }
+      state.rounds={}
       front();hears('Hallo')
       library()
       const transcript=[]

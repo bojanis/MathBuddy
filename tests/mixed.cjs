@@ -50,7 +50,7 @@ for(let level=0;level<4;level++){
      assert(values.every(x=>typeof x!=='number'||x>=0&&x<=max),JSON.stringify(q))
     }else{
      assert(q.options.includes(q.answer))
-     if(q.kind===r.mix.extra)stretch++
+     if(q.kind===r.mix.extra&&q.visual.b<10&&q.visual.a%10+q.visual.b>10)stretch++
     }
     const missed=random()<errors
     if(missed)Object.assign(q,q.id?{input:[0],missed:true,solved:true}:{wrong:[0],asked:true})
@@ -68,7 +68,7 @@ for(let level=0;level<4;level++){
    assert.notEqual(order.join(),previous)
    previous=order.join()
    r.review.forEach(item=>item.due=Math.max(0,item.due-10))
-   assert(r.review.length<=5)
+   assert(r.review.filter(x=>x.afterDay==null).length<=5)
   }
  }
  for(const id of ['clock','money','mirror','pattern','pay'])assert(topics.has(id),id)

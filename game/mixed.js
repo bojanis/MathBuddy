@@ -117,6 +117,97 @@ function crossesTen(q){
  const v=q.visual
  return !!v&&(v.minus?v.a>10&&v.total<10:v.a<10&&v.b<10&&v.total>10)
 }
+// Nur für Gemischt bis 20. Dieselbe Rechnung kann auch als Geschichte,
+// Lücke, Verdopplung oder in zwei Schritten vorkommen.
+function tenFact(key){
+ if(!/^\[[123],/.test(key))return
+ const [kind,a,b]=JSON.parse(key)
+ if(kind===2&&a>10&&a-b<10)return a+'-'+b
+ if((kind===1||kind===3)&&a<10&&b<10&&a+b>10)return Math.min(a,b)+'+'+Math.max(a,b)
+}
+function localDay(){
+ const now=new Date()
+ return now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate()
+}
+function tenRound(m,previous=[]){
+ // Bei einem alten Spielstand auch die bereits gespielten Übergänge mitzählen.
+ return {number:(m.ten?.number??0)+1,used:previous.filter(tenFact).length,
+  limit:Math.max(2,1+Math.floor((m.tenPoints??0)/3)),rested:false,small:false,
+  // Solange es schwerfällt, nicht in jeder Runde dieselben ruhenden
+  // Rechnungen abfragen. Dazwischen bleibt Platz für neue Aufgaben.
+  pause:!!m.ten?.rested&&(m.tenPoints??0)<6}
+}
+function canReview(r,item){
+ const m=r.mix,q=item.task
+ if(item.due>r.stars||mixType(q)===m.last)return false
+ if(!m.ten||!crossesTen(q))return true
+ // Ein Nachholtermin braucht einen freien Platz derselben Gruppe.
+ if(!m.slots.slice(r.stars).some(s=>(typeof s==='string')===!!q.id))return false
+ if(m.ten.used>=m.ten.limit)return false
+ if(item.afterDay!=null){
+  if(m.ten.pause||m.ten.rested||m.ten.number<item.afterRound||localDay()<=item.afterDay)return false
+ }else{
+  // Alte Wartelisten können dieselbe Rechnung in mehreren Formen enthalten.
+  const fact=tenFact(mixKey(q))
+  if(m.ten.rested===fact||r.review.some(x=>x.afterDay!=null&&tenFact(mixKey(x.task))===fact))return false
+ }
+ return true
+}
+function freshTenAllowed(r,q){
+ const m=r.mix
+ if(!m.ten||!crossesTen(q))return true
+ if(!m.crossings.length||m.ten.used>=m.ten.limit)return false
+ const fact=tenFact(mixKey(q))
+ return !r.review.some(item=>tenFact(mixKey(item.task))===fact)&&!r.recent.some(key=>tenFact(key)===fact)
+}
+function smallStep(r,slot){
+ const m=r.mix,t=m.ten
+ if(!t||t.small||typeof slot!=='number'||m.crossings.includes(slot))return
+ for(const item of r.review){
+  if(item.afterDay==null||item.afterRound===t.number+4||item.part===2)continue
+  const [kind,start,amount]=JSON.parse(mixKey(item.task))
+  const minus=kind===2,k=minus?2:1
+  if(k===m.last||m.crossings.includes(k))continue
+  const first=Math.abs(10-start)
+  const a=item.part?10:start,b=item.part?amount-first:first
+  const total=minus?a-b:a+b
+  const visual={type:'frames',a,b,total,minus}
+  const q=describeTask({kind:k,visual,answer:total,options:choicesFor(total,20)},1)
+  if(r.recent.includes(mixKey(q)))continue
+  item.part++
+  t.small=true
+  return q
+ }
+}
+function markTen(r,q,helped){
+ const m=r.mix,t=m.ten
+ t.used++
+ const index=m.crossings.indexOf(mixType(q))
+ if(index>=0)m.crossings.splice(index,1)
+ else m.crossings.pop()
+ // Ein falscher Versuch zählt auch dann, wenn danach ein Tipp benutzt wurde.
+ const tipOnly=helped&&(q.id?q.hint&&!q.missed:q.asked&&!q.wrong?.length)
+ if(!m.retry&&!tipOnly){
+  m.tenPoints=Math.max(0,Math.min(10,(m.tenPoints??0)+(helped?-2:1)))
+  if(helped)m.crossings.pop()
+ }
+ // Auch nach einer langen Erfolgsserie beim ersten Fehler sofort entlasten.
+ if(helped&&!tipOnly)t.limit=Math.max(2,t.used)
+ if(!helped||tipOnly&&q.tipReview)return
+ const task=reviewCopy(q)
+ // Ältere Wiederholungen haben keine Fehlerzahl. Sie behalten ihren
+ // nächsten Versuch, ohne den bisherigen Lernstand nachträglich zu ändern.
+ const previous=q.tenMiss??m.retry
+ task.tenMiss=previous||!tipOnly
+ task.tipReview=!!tipOnly
+ const item={due:r.stars+2,task}
+ if(previous&&!tipOnly){
+  item.afterRound=t.number+4
+  item.afterDay=localDay()
+  item.part=0
+ }
+ r.review.push(item)
+}
 function freshMixed(r,level,slot,first){
  const m=r.mix,math=typeof slot==='number'
  const pool=math?[slot,...shuffle([1,2,3,4,5,6,7]).filter(k=>k!==slot)]:shuffle(mixedPools(level,slot))
@@ -128,7 +219,7 @@ function freshMixed(r,level,slot,first){
   for(let i=0;i<36;i++){
    const q=math?mixedArithmetic(level,id,first,stretch):mixedTopic(id,level,slot,m.seen[id])
    if(!q)continue
-   if(m.crossings?.length===0&&crossesTen(q))continue
+   if(!freshTenAllowed(r,q))continue
    if(m.last===mixType(q)||m.types.includes(mixType(q)))break
    if(!r.recent.includes(mixKey(q)))return q
   }
@@ -142,6 +233,7 @@ function freshMixed(r,level,slot,first){
    if(q&&!r.recent.includes(mixKey(q)))return q
   }
  }
+ if(m.ten)return makeTask(level,m.last===4?5:4,rand(10))
  return makeTask(level,fallback[0],rand(10))
 }
 function nextMixed(r,level,first=false){
@@ -149,13 +241,20 @@ function nextMixed(r,level,first=false){
  if(!r.stars||!m.slots){
   m.slots=mixedPlan(m,level,first)
   m.types=[]
+  if(level===1)m.ten=tenRound(m)
+ }
+ if(level===1&&!m.ten){
+  m.ten=tenRound(m,r.stars?r.recent.slice(-r.stars):[])
+  m.crossings??=[]
  }
  const index=r.stars
  // Zwischen zwei Rückfragen liegt mindestens eine frische Aufgabe.
- const due=m.retry?-1:r.review.findIndex(x=>x.due<=index&&mixType(x.task)!==m.last)
+ const due=m.retry?-1:r.review.findIndex(item=>canReview(r,item))
  let q
  if(due>=0){
-  q=r.review.splice(due,1)[0].task
+  const item=r.review.splice(due,1)[0]
+  q=item.task
+  if(item.afterDay!=null)m.ten.rested=tenFact(mixKey(q))
   // Wenn möglich ersetzt eine Wiederholung eine Aufgabe derselben Gruppe.
   const remaining=m.slots.slice(index)
   let offset=remaining.indexOf(q.slot??q.kind)
@@ -164,7 +263,7 @@ function nextMixed(r,level,first=false){
   if(!q.id&&q.kind!==4)q.options=shuffle(q.options.slice())
   if(q.hour||q.pictures)q.choices=shuffle(q.choices.slice())
  }else{
-  q=freshMixed(r,level,m.slots[index],first)
+  q=smallStep(r,m.slots[index])??freshMixed(r,level,m.slots[index],first)
   q.slot=q.id?m.slots[index]:q.kind
  }
  m.retry=due>=0
@@ -184,23 +283,17 @@ function markMixed(r,q,helped){
  m.mode=mixControl(q)
  m.seen[mixSkill(q)]=true
  m.results=[...m.results,!helped].slice(-8)
- if(m.crossings&&crossesTen(q)){
-  // Auch Verdoppeln, die beiden Sprünge und Rückfragen belegen einen Platz.
-  // Nur der erste Versuch zählt für die nächste Runde.
-  const index=m.crossings.indexOf(mixType(q))
-  if(index>=0)m.crossings.splice(index,1)
-  else m.crossings.pop()
-  if(!m.retry){
-   // Nach drei selbständigen Lösungen steigt das Ziel um eins. Bei Hilfe
-   // jetzt schon Platz für die Wiederholung lassen.
-   m.tenPoints=Math.max(0,Math.min(10,(m.tenPoints??0)+(helped?-2:1)))
-   if(helped)m.crossings.pop()
-  }
+ if(m.crossings){
+  m.ten??=tenRound(m,r.stars>1?r.recent.slice(-r.stars,-1):[])
+  if(crossesTen(q))return markTen(r,q,helped)
  }
- // Jede verpasste Aufgabe kommt wieder. Bei großer Nachfrage bekommen
- // zunächst die noch nie wiederholten Aufgaben ihren zweiten Versuch.
- if(!helped||m.retry&&r.review.length>=3)return
+ // Ruhende Rechnungen sollen andere Wiederholungen nicht verdrängen.
+ const waiting=m.ten?r.review.filter(item=>item.afterDay==null).length:r.review.length
+ if(!helped||m.retry&&waiting>=3)return
+ r.review.push({due:r.stars+2,task:reviewCopy(q)})
+}
+function reviewCopy(q){
  const task={...q}
  for(const key of q.id?['solved','hint','input','at','replace','retry','missed']:['asked','helped','wrong'])delete task[key]
- r.review.push({due:r.stars+2,task})
+ return task
 }
