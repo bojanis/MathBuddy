@@ -11,6 +11,9 @@ for(const q of book.rounds.clock?.tasks||[]){
   q.clockVersion=2
  }
 }
+for(const q of book.rounds.chart?.tasks||[]){
+ if(q.pictures)q.prompt='Von welcher Form gibt es die meisten?'
+}
 function keepBook(){
  try{localStorage.setItem(bookKey,JSON.stringify(book))}
  catch{ $('#notice').hidden=false }
@@ -64,7 +67,7 @@ function openTopic(id){
  showPage('study',library,'Themen')
  lesson=book.rounds[id]??={total:0,independent:0}
  if(!lesson.tasks){
-  lesson.tasks=topicRound(id)
+  lesson.tasks=topicRound(id,lesson.total===0)
   lesson.index=0
  }
  renderTopic()

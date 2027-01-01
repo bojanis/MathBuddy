@@ -4,13 +4,18 @@ const joinWords=(...parts)=>parts.filter(Boolean).join(' ')
 const optionsSpeech=items=>sentence('either',items.slice(0,-1).join(', '),items.at(-1))
 const listening=()=>ear.getAttribute('aria-pressed')==='true'
 let activeVoice,lit,repeatText='',repeatTarget,holding=false
-function stopVoice(){
- if(activeVoice)window.speechSynthesis?.cancel()
+function clearSpeech(){
  activeVoice=null
  lit?.classList.remove('speaking')
  lit=null
 }
-function say(text,target){
+function stopVoice(){
+ if(!activeVoice)return
+ // Ein verspätetes Ende einer abgebrochenen Ansage darf keine weitere Taste vorlesen.
+ clearSpeech()
+ window.speechSynthesis?.cancel()
+}
+function say(text,target,next){
  stopVoice()
  if(!text||state.muted||!state.voiceChoice||!window.speechSynthesis||document.hidden||holding)return
  const u=new SpeechSynthesisUtterance(text)
@@ -19,15 +24,35 @@ function say(text,target){
  if(voice)u.voice=voice
  u.rate=.88
  activeVoice=u
- lit=typeof target==='string'?$(target):target
- lit?.classList.add('speaking')
- u.onend=u.onerror=()=>{
+ u.onstart=()=>{
   if(activeVoice!==u)return
-  activeVoice=null
-  lit?.classList.remove('speaking')
-  lit=null
+  lit=typeof target==='string'?$(target):target
+  lit?.classList.add('speaking')
+ }
+ u.onerror=()=>{if(activeVoice===u)clearSpeech()}
+ u.onend=()=>{
+  if(activeVoice!==u)return
+  clearSpeech()
+  next?.()
  }
  speechSynthesis.speak(u)
+}
+function sayClock(q,full,withHint=false){
+ // Einzelne Äußerungen statt geschätzter Zeiten oder optionaler Wortgrenzen.
+ const parts=[[phrases.clock,'.studyCard']]
+ q.choices.forEach((value,k)=>{
+  const last=k===q.choices.length-1
+  const label=last?'Oder '+clockName(value)+'?':clockName(value)+'.'
+  parts.push([label,'#study [data-pick="'+k+'"]'])
+ })
+ if(full)parts.push([phrases.check,'#study [data-check]'])
+ if(withHint)parts.push([topicHint(q),'#study .response'])
+ function read(i){
+  if(i>=parts.length)return
+  const [text,target]=parts[i]
+  say(text,target,()=>read(i+1))
+ }
+ read(0)
 }
 function replayButton(){
  ear.hidden=!window.speechSynthesis
@@ -43,6 +68,7 @@ function replay(){
  if(state.muted)return askAudio()
  if(!study.hidden&&lesson?.tasks&&!lesson.tasks[lesson.index].solved){
   const q=lesson.tasks[lesson.index]
+  if(q.hour)return sayClock(q,true,q.hint)
   say(joinWords(topicSpeech(q,true),q.hint&&topicHint(q)),'.studyCard')
  }else if(!main.hidden&&!busy){
   say(joinWords(mathSpeech(round.task,true),round.task.asked&&mathHint(round.task)),'#card')
@@ -128,6 +154,12 @@ window.addEventListener('pageshow',resumeVoice)
 window.addEventListener('focus',resumeVoice)
 document.addEventListener('visibilitychange',()=>document.hidden?pauseVoice():resumeVoice())
 
+function familiarMath(){
+ return round.total-round.stars>=20
+}
+function spokenSolution(solution){
+ return solution.replaceAll(' + ',' plus ').replaceAll(' − ',' minus ').replaceAll(' = ',' ist ')
+}
 function mathSpeech(q,full){
  const v=q.visual
  let question
@@ -194,7 +226,7 @@ function topicSpeech(q,full){
  case 'tensLine':text=s('series',line.split(/\s+/).map(v=>v==='_'?p.blank:v).join(', '));break
  case 'money':text=joinWords(p.money,q.unit==='ct'?p.cent:p.euro);break
  case 'pay':text=joinWords(s('pay',a),how(p.payHow));break
- case 'clock':text=joinWords(p.clock,optionsSpeech(q.choices.map(clockName)));break
+ case 'clock':return p.clock
  case 'chart':text=q.pictures?p.most:joinWords(q.prompt,how(p.chartHow));break
  case 'shape':text=s('shape',(line==='Kreis'?'der ':'das ')+line);break
  case 'position':text=joinWords(p.position,how(p.arrows));break
@@ -210,7 +242,13 @@ function topicResult(q){
 function announceTopic(){
  const q=lesson.tasks[lesson.index]
  const same=lesson.tasks.slice(0,lesson.index).some(t=>!!t.pictures===!!q.pictures&&!!t.dots===!!q.dots)
- guide(q.solved?topicResult(q):topicSpeech(q,!same),'.studyCard')
+ const familiar=lesson.total-lesson.index-Number(!!q.solved)>=6
+ if(q.solved){
+  guide(topicResult(q),'.studyCard',false)
+  const brief=q.hour?sentence('clockDone',clockName(q.input[0])):phrases.correct
+  say(familiar?brief:repeatText,'.studyCard')
+ }else if(q.hour)sayClock(q,!same&&!familiar)
+ else guide(topicSpeech(q,!same&&!familiar),'.studyCard')
 }
 function wallSpeech(fresh){
  const w=walls.walls[walls.index],p=phrases
@@ -222,17 +260,25 @@ function wallSpeech(fresh){
  if(w.duplicate)return guide(joinWords(p.duplicate,p.wallExtra),'#wall')
  const full=joinWords(p.wall,p.build,p.check)
  guide(full,'#wall',false)
- if(fresh)say(w.extra?p.wallExtra:w.values.includes(null)?(walls.index===0?full:p.nextWall):p.wallFull,'#wall')
+ if(fresh)say(w.extra?p.wallExtra:w.values.includes(null)?(walls.index===0&&!(walls.completed>=2)?full:p.nextWall):p.wallFull,'#wall')
 }
 function duelSpeech(first){
  const {left,dinoTurn,winner}=duelState(duel),p=phrases
- if(winner)return guide(winner==='child'?p.win:joinWords(p.lose,duel.strength===2&&p.changeStart),'#moves')
- if(duel.dinoFirst===null)return guide(joinWords(p.duel,sentence('eggs',left),p.first),'#moves')
+ const familiar=puzzles.completedDuels>=2
+ if(winner==='child')return guide(joinWords(p.win,duel.strength<2?p.challenge:p.winMenu),'#moves')
+ if(winner==='dino')return guide(joinWords(p.lose,duel.strength===2&&p.changeStart),'#moves')
+ if(duel.dinoFirst===null){
+  const choose=joinWords(sentence('eggs',left),p.first)
+  guide(joinWords(p.duel,choose),'#moves',false)
+  return say(familiar?choose:repeatText,'#moves')
+ }
  if(dinoTurn)return guide(p.dinoTurn,'#turn',false)
  const move=duel.moves.at(-1)
  const turn=left===1?p.one:p.turn
  guide(joinWords(p.duel,turn),'#moves',false)
- say(joinWords(first&&p.duel,move===1?p.takeOne:move===2?p.takeTwo:'',turn),'#moves')
+ const taken=move===1?p.takeOne:move===2?p.takeTwo:''
+ const introduce=first&&!familiar
+ say(joinWords(introduce&&p.duel,taken,(!familiar||!taken||left===1)&&turn),'#moves')
 }
 
 // Beim Tippen bleiben dieselben Tasten und das aktive Element im Dokument.

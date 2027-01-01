@@ -209,7 +209,7 @@ function render(){
  })
  message.textContent=q.prompt
  if(moveFocus)choices.querySelector('button:enabled')?.focus({preventScroll:true})
- guide(mathSpeech(q,round.stars===0||activity===0),'#card')
+ guide(mathSpeech(q,!familiarMath()&&(round.stars===0||activity===0)),'#card')
  if(q.asked)hint(false)
  else if(q.helped) message.textContent='Versuch es noch mal!'
 }
@@ -248,7 +248,8 @@ function answer(btn,value){
  score()
  message.className=''
  message.textContent=pick(['Prima!','Genau richtig!','Gut überlegt!'])
- guide(joinWords(phrases.correct,q.asked&&phrases.continue),message);celebrate()
+ if(!q.asked)guide(phrases.correct,message)
+ celebrate()
  round.task=round.stars===10?null:nextTask(round,level,activity)
  if(round.stars===10)round.review.forEach(r=>r.due=Math.max(0,r.due-10))
  save()
@@ -256,6 +257,9 @@ function answer(btn,value){
  if(q.asked){
   message.className='explain'
   message.textContent=explain(q)
+  const solution=spokenSolution(message.textContent)
+  guide(joinWords(phrases.correct,solution,phrases.continue),message,false)
+  say(joinWords(phrases.correct,solution,!familiarMath()&&phrases.continue),message)
   replayButton()
   $('main .helpers').hidden=true
   choices.innerHTML='<button class="end yes">Weiter ›</button>'

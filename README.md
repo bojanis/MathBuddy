@@ -59,9 +59,11 @@ Tippe im Menü auf das **Ohr** und dann auf eine Karte, um die Erklärung zu hö
 
 Bei Feldern für eine einzelne Ziffer wechselt das Spiel selbst zum nächsten Feld. Für längere Eingaben kannst du mit dem Pfeil wechseln oder das gewünschte Feld direkt antippen. Erst mit dem Haken prüfst du deine Lösung.
 
+Nach zwei Runden derselben Übung lässt Dino die lange Einführung weg. **Vorlesen** oder das Ohr gibt dir weiterhin die ausführliche Erklärung. Bei **Uhr lesen** hörst du die Zeiten von links nach rechts. Die Taste zur gerade gesprochenen Uhrzeit leuchtet auf.
+
 Die [deutschen Sprechtexte](Sprechtexte.md) verwenden die Stimme des Geräts. Je nach Browser ist vor der ersten Ansage eine Berührung nötig.
 
-**Tipp** hilft beim nächsten Rechenschritt. Nur wenn du einen Tipp angefordert hast, bleibt der Lösungsweg nach der richtigen Antwort sichtbar. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Nach einem Fehlversuch oder Tipp kommt die Aufgabe nach zwei weiteren Aufgaben noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
+**Tipp** hilft beim nächsten Rechenschritt. In den **Stufen** zeigt Dino nach einem angeforderten Tipp und der richtigen Antwort den Lösungsweg und liest ihn bei eingeschaltetem Ton vor. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Nach einem Fehlversuch oder Tipp kommt die Aufgabe nach zwei weiteren Aufgaben noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
 
 ## Fortschritt ansehen
 

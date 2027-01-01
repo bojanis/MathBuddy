@@ -78,3 +78,10 @@ for(const id in skills)for(let k=0;k<900;k++){
  count++
 }
 console.log(count,'Aufgaben in',Object.keys(skills).length,'Übungen geprüft')
+for(let n=0;n<1000;n++){
+ const q=makeTopic('clock',0,true)
+ assert.equal(q.minutes,0)
+ assert(q.choices.every(t=>t.endsWith(':00')))
+ assert.equal(new Set(q.choices).size,3)
+ assert(q.choices.includes(q.answer[0]))
+}

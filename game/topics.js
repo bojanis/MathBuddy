@@ -30,10 +30,10 @@ const signs=['<','=','>']
 const compareSign=(a,b)=>a===b?'=':a<b?'<':'>'
 const range=n=>Array.from({length:n},(_,i)=>i)
 // Alle drei Zeiten haben dieselbe Struktur. Keine ist durch die anderen beiden bestimmt.
-function clockOptions(hour,minutes,selected){
+function clockOptions(hour,minutes,selected,wholeHours=false){
  const value=hour+':'+String(minutes).padStart(2,'0')
  const other=selected&&selected!==value?selected.split(':').map(Number):null
- const mode=other?(other[0]===hour?0:other[1]===minutes?1:2):rand(3)
+ const mode=wholeHours?1:other?(other[0]===hour?0:other[1]===minutes?1:2):rand(3)
  const hours=shuffle(range(12).map(x=>x+1).filter(x=>x!==hour&&x!==other?.[0]))
  const mins=shuffle([0,15,30,45].filter(x=>x!==minutes&&x!==other?.[1]))
  const options=other?[value,selected]:[value]
@@ -43,7 +43,7 @@ function clockOptions(hour,minutes,selected){
  }
  return shuffle(options)
 }
-function makeTopic(id,i){
+function makeTopic(id,i,firstRound=false){
  const n=(lo,hi)=>from(lo,hi)
  const make=(prompt,tip,lines,answer,extra={})=>({
   id,prompt,tip,lines,answer:Array.isArray(answer)?answer:[answer],...extra
@@ -135,11 +135,12 @@ function makeTopic(id,i){
    make('Zehner minus','Rechne zuerst nur mit den Zehnern.',[(a+b)+' − '+b+' = _'],a)
  }
  case 'clock':{
-  const hour=n(1,12),minutes=pick([0,15,30,45])
+  const wholeHours=firstRound&&i===0
+  const hour=n(1,12),minutes=wholeHours?0:pick([0,15,30,45])
   const time=(h,m)=>h+':'+String(m).padStart(2,'0')
   const value=time(hour,minutes)
   return make('Wie spät ist es?','Der kurze Zeiger zeigt die Stunde. Der lange zählt pro Zahl fünf Minuten.',[],value,
-   {hour,minutes,choices:clockOptions(hour,minutes),clockVersion:2})
+   {hour,minutes,choices:clockOptions(hour,minutes,null,wholeHours),clockVersion:2})
  }
  case 'money':{
   const cent=i===1, unit=cent?'ct':'€'
@@ -154,7 +155,7 @@ function makeTopic(id,i){
  case 'chart':{
   const bars=shuffle([1,2,3,4,5,6]).slice(0,3)
   const k=rand(3)
-  return i===1?make('Wovon gibt es am meisten?','Suche die höchste Säule.',[],bars.indexOf(Math.max(...bars)),{bars,choices:[0,1,2],pictures:true}):
+  return i===1?make('Von welcher Form gibt es die meisten?','Suche die höchste Säule.',[],bars.indexOf(Math.max(...bars)),{bars,choices:[0,1,2],pictures:true}):
    make('Wie viele '+['Kreise','Quadrate','Dreiecke'][k]+'?','Suche die Form unten. Zähle die Kästchen darüber.',['_'],bars[k],{bars})
  }
  case 'shape':{
@@ -184,12 +185,12 @@ function correctTopic(q,values){
  if(q.pay)return values.every(x=>q.pay.includes(x))&&values.reduce((a,b)=>a+b,0)===q.answer[0]
  return q.answer.length===values.length&&q.answer.every((x,k)=>x===values[k])
 }
-function topicRound(id){
+function topicRound(id,firstRound=false){
  const tasks=[]
  for(let i=0;i<3;i++){
   let q
   for(let tries=0;tries<20;tries++){
-   q=makeTopic(id,i)
+   q=makeTopic(id,i,firstRound)
    if(!tasks.some(t=>JSON.stringify([t.lines,t.answer])===JSON.stringify([q.lines,q.answer])))break
   }
   tasks.push(q)

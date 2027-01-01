@@ -1,6 +1,6 @@
 # So spricht der Mathe-Dino
 
-Alle deutschen Sprechtexte für den sprechenden Dino. Die Beispiele in eckigen Klammern wechseln mit der Aufgabe. Dino setzt die Sätze je nach Spielstand zusammen. Beim ersten Mal hört das Kind die längere Erklärung. Später genügt die Frage. Beim erneuten Anhören kommt die ausführliche Fassung. Tipps gibt es auf Wunsch.
+Alle deutschen Sprechtexte für den sprechenden Dino. Die Beispiele in eckigen Klammern wechseln mit der Aufgabe. Dino setzt die Sätze je nach Spielstand zusammen. Am Anfang hört das Kind die längere Erklärung. Nach zwei abgeschlossenen Runden derselben Übung startet auch die nächste Runde mit der kurzen Frage. Beim erneuten Anhören kommt die ausführliche Fassung. Tipps gibt es auf Wunsch.
 
 ## Zwei Beispiele
 
@@ -70,6 +70,21 @@ Die Geschichten verwenden Mia und Muscheln, Ben und Murmeln, Sam und Karten oder
 - „[3] plus [5] ist [8].“
 - „[8] minus [3] ist [5].“
 
+### Lösungswege nach einem Tipp in den Stufen
+
+Dino spricht nach der richtigen Antwort die Rechnung, die auf dem Bildschirm steht. Das Ohr wiederholt sie. Die Zahlen wechseln mit der Aufgabe.
+
+- „[5] plus [5] ist [10]. Danach [10] plus [1] ist [11].“
+- „[14] minus [4] ist [10]. Danach [10] minus [2] ist [8].“
+- „[4] plus [3] ist [7].“
+- „[9] minus [4] ist [5].“
+- „[9] ist größer als [6].“
+- „[10, 20, 30, 40].“
+- „[4] Punkte in der ersten Reihe.“
+- „[2] Zehner und [4] Einer ergeben [24].“
+- „[4] Zehner plus [2] Zehner ergeben [6] Zehner. Die Einer bleiben gleich.“
+- „[4] Zehner minus [2] Zehner ergeben [2] Zehner. Die Einer bleiben gleich.“
+
 ## Zahlen und Rechenwege
 
 - „Welche Zahl kommt vor der [11]? Und welche danach?“
@@ -109,7 +124,7 @@ Die Geschichten verwenden Mia und Muscheln, Ben und Murmeln, Sam und Karten oder
 - „Tippe auf Münzen und Scheine. Mit der Löschtaste nimmst du das letzte Stück zurück.“
 - „Wie viele [Kreise]?“
 - „Schau auf die Säule über dieser Form.“
-- „Von welcher Form gibt es am meisten? Tippe auf die Form.“
+- „Von welcher Form gibt es die meisten? Tippe auf die Form.“
 - „Wo ist [der Kreis]?“
 
 Weitere Formen sind „das Quadrat“, „das Dreieck“ und „das Rechteck“. Bei den Säulen fragt Dino nach Kreisen, Quadraten oder Dreiecken.
@@ -129,7 +144,7 @@ Weitere Formen sind „das Quadrat“, „das Dreieck“ und „das Rechteck“.
 - „Viertel vor [drei]“
 - „Richtig! Es ist [halb drei].“
 
-Die Stunden reichen von eins bis zwölf. Zur vollen Stunde heißt es „ein Uhr“. Die Uhr nennt die drei Möglichkeiten von links nach rechts, zum Beispiel „Viertel vor drei, halb drei oder Viertel nach zwei?“ Erst nach der richtigen Eingabe bestätigt Dino die Uhrzeit.
+Die Stunden reichen von eins bis zwölf. Zur vollen Stunde heißt es „ein Uhr“. Beim ersten Spiel beginnt die Runde mit einer vollen Stunde. Dino nennt die drei Möglichkeiten von links nach rechts. Dabei leuchtet jeweils die passende Taste auf. Ein Beispiel ist „Viertel vor drei. Halb drei. Oder Viertel nach zwei?“ Erst nach der richtigen Eingabe bestätigt Dino die Uhrzeit.
 
 
 ## Zahlenmauern
@@ -157,7 +172,9 @@ Die Stunden reichen von eins bis zwölf. Zur vollen Stunde heißt es „ein Uhr�
 - „Ich habe ein Ei genommen.“
 - „Ich habe zwei Eier genommen.“
 - „Ich bin dran.“
-- „Du hast gewonnen! Oben kannst du weiterspielen. Unten geht es zurück.“
+- „Du hast gewonnen!“
+- Bei Locker und Schlau · „Links spielst du weiter. Rechts wartet ein stärkerer Dino. Unten geht es zurück.“
+- Bei Meister · „Oben kannst du weiterspielen. Unten geht es zurück.“
 - „Diesmal habe ich gewonnen. Noch mal? Oder möchtest du einen Zug zurückgehen?“
 - „Du kannst auch den Start wechseln.“
 

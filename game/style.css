@@ -673,3 +673,5 @@ body[data-page="front"] #subtitle{max-width:51%}
  #ear:not(.replay){padding:0 5px}
  #ear b{display:none}
 }
+/* Gleiche Markierung für jede vorgelesene Uhrzeit, unabhängig von der Auswahl. */
+#study [data-pick].speaking{outline:4px solid #7957c9;outline-offset:2px;box-shadow:inset 0 0 0 4px #d8c6ff,0 4px var(--ink)}

@@ -18,6 +18,7 @@ with sync_playwright() as pw:
        if(pending)collisions++
        if(u.lang!=='de-DE'||!u.text||/undefined|NaN|Lücke|[{}_=]/.test(u.text))throw Error(u.text)
        pending=u
+       u.onstart?.()
        logVoice.push(u.text)
       }
       speechSynthesis.cancel=()=>{pending=null}
@@ -63,6 +64,90 @@ with sync_playwright() as pw:
     ev("window.dispatchEvent(new Event('pagehide'))")
     assert ev('!pending&&!listening()')
     ev("window.dispatchEvent(new Event('pageshow'))")
+    # Simulierte Beginn- und Ende-Ereignisse. Auch ein verspätetes Ende nach
+    # einem Abbruch darf keine neue Markierung und keine weitere Ansage auslösen.
+    ev('''() => {
+      const check=(v,why)=>{if(!v)throw Error(why)}
+      const end=()=>{const old=pending;pending=null;old.onend()}
+      const tap=s=>$(s).click()
+      openTopic('clock')
+      const q=lesson.tasks[0]
+      check(q.minutes===0&&q.choices.every(t=>t.endsWith(':00')),'Volle Stunde')
+      check(pending.text===phrases.clock,'Uhrstart')
+      end()
+      const stale=pending
+      check($('#study [data-pick="0"]').classList.contains('speaking'),'Erste Uhrzeit')
+      tap('#study [data-pick="1"]')
+      stale.onend()
+      check(!pending&&!$('.speaking'),'Abbruch')
+      q.choices=['2:45','2:15','2:30']
+      q.hour=2;q.minutes=45;q.answer=['2:45']
+      renderTopic()
+      tap('[data-read]')
+      const labels=['Viertel vor drei','Viertel nach zwei','halb drei']
+      for(let k=0;k<3;k++){
+       end()
+       check(pending.text.includes(labels[k]),pending.text)
+       check(document.querySelectorAll('.speaking').length===1&&$('.speaking').dataset.pick===String(k),'Markierung')
+      }
+      end()
+      check(pending.text===phrases.check,'Haken')
+      end()
+      check(!pending&&!$('.speaking'),'Ende')
+      tap('[data-read]');end()
+      const prev=pending
+      tap('#sound');prev.onend()
+      check(!pending&&!$('.speaking'),'Stumm')
+      tap('#sound');end()
+      const old=pending
+      window.dispatchEvent(new Event('pagehide'));old.onend()
+      check(!pending&&!$('.speaking'),'Verlassen')
+      window.dispatchEvent(new Event('pageshow'))
+      openTopic('count')
+      lesson.total=3;announceTopic()
+      check(pending.text.includes(phrases.key),'Zweite Runde')
+      lesson.total=6;announceTopic()
+      check(pending.text===phrases.count,'Dritte Runde')
+      tap('[data-read]')
+      check(pending.text.includes(phrases.key),'Volle Erklärung')
+      for(const digit of String(lesson.tasks[0].answer[0]))tap('[data-key="'+digit+'"]')
+      tap('[data-check]')
+      check(pending.text===phrases.correct,'Kurzes Lob')
+      tap('#ear')
+      check(pending.text.includes(phrases.continue),'Rückmeldung wiederholen')
+      start(1,1)
+      round.total=20
+      round.task=describeTask({visual:{type:'frames',a:5,b:6,total:11,minus:false},answer:11,options:[10,11,12]},1)
+      render()
+      check(pending.text==='Wie viel ist 5 plus 6?','Bekannte Übung')
+      tap('#listen')
+      check(pending.text.includes('oder'),'Wiederholung')
+      tap('#hint')
+      check(!pending.text.includes('11'),'Keine Lösung vor der Antwort')
+      choices.children[1].click()
+      const worked='5 plus 5 ist 10. Danach 10 plus 1 ist 11.'
+      check(pending.text.includes(worked),pending.text)
+      tap('#ear')
+      check(pending.text.includes(worked)&&pending.text.includes(phrases.continue),'Lösung wiederholen')
+      check(spokenSolution('14 − 4 = 10. Danach 10 − 2 = 8.')==='14 minus 4 ist 10. Danach 10 minus 2 ist 8.','Minus')
+      puzzles.strength=0;puzzles.dinoFirst=false;openDuel()
+      duel.moves=[1,1,1,1,1,1];duel.total=7
+      playMove(1)
+      check(pending.text.includes('stärkerer Dino'),'Stärkerer Dino')
+      duel.strength=2;duelScreen()
+      check(!pending.text.includes('stärkerer Dino'),'Meister')
+      check(puzzles.completedDuels===1,'Doppelzählung')
+      puzzles.completedDuels=2;duel.moves=[2,1];duelScreen()
+      check(pending.text===phrases.takeOne,'Kurzer Zug')
+      tap('#ear')
+      check(pending.text.includes(phrases.duel),'Spielregel wiederholen')
+      puzzles.stage=0;openWall(true)
+      walls.completed=2;wallScreen(true)
+      check(pending.text===phrases.nextWall,'Kurze Mauer')
+      tap('#ear');check(pending.text.includes(phrases.wall),'Mauer wiederholen')
+      puzzles.completedDuels=0
+      state.rounds={};book.rounds={};front()
+    }''')
     walkthrough="""silent=>{
       const check=(v,why)=>{if(!v)throw Error(why)}
       const hears=text=>check(silent?!pending:pending?.text.includes(text),text+' / '+pending?.text)

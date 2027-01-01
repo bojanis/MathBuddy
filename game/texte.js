@@ -80,7 +80,7 @@ const phrases={
  payHow:'Tippe auf Münzen und Scheine. Mit der Löschtaste nimmst du das letzte Stück zurück.',
  chart:'Wie viele {0}?',
  chartHow:'Schau auf die Säule über dieser Form.',
- most:'Von welcher Form gibt es am meisten? Tippe auf die Form.',
+ most:'Von welcher Form gibt es die meisten? Tippe auf die Form.',
  shape:'Wo ist {0}?',
  position:'Wo ist das Ei vom Stern aus gesehen?',
  arrows:'Tippe auf den passenden Pfeil.',
@@ -113,7 +113,9 @@ const phrases={
  takeOne:'Ich habe ein Ei genommen.',
  takeTwo:'Ich habe zwei Eier genommen.',
  dinoTurn:'Ich bin dran.',
- win:'Du hast gewonnen! Oben kannst du weiterspielen. Unten geht es zurück.',
+ win:'Du hast gewonnen!',
+ winMenu:'Oben kannst du weiterspielen. Unten geht es zurück.',
+ challenge:'Links spielst du weiter. Rechts wartet ein stärkerer Dino. Unten geht es zurück.',
  lose:'Diesmal habe ich gewonnen. Noch mal? Oder möchtest du einen Zug zurückgehen?',
  changeStart:'Du kannst auch den Start wechseln.'
 }

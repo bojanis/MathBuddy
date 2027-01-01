@@ -113,8 +113,11 @@ function playLabels(){
 let walls,selectedError=null
 function openWall(fresh){
  const key=wallKey()
- if(fresh||!puzzles.walls[key]||puzzles.walls[key].index===3)
-  puzzles.walls[key]=wallRound(puzzles.max,puzzles.stage)
+ const old=puzzles.walls[key]
+ if(fresh||!old||old.index===3){
+  const completed=(old?.completed??0)+Number(old?.index===3)
+  puzzles.walls[key]={...wallRound(puzzles.max,puzzles.stage),completed}
+ }
  walls=puzzles.walls[key]
  selectedError=null
  persist()
@@ -300,6 +303,8 @@ function openDuel(){
 }
 function playMove(n){
  duel.moves.push(n)
+ // Nur der letzte Spielzug zählt, nie das erneute Anzeigen des Ergebnisses.
+ if(duelState(duel).winner)puzzles.completedDuels=(puzzles.completedDuels??0)+1
  persist()
  duelScreen()
 }
