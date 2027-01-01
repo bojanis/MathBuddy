@@ -33,6 +33,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Release) as server, TemporaryDirectory(
         p=browser.pages[0]
         p.set_default_timeout(5000)
         p.goto(url)
+        if not previous and p.locator("#audioChoice").is_visible():p.click("#quiet")
         return browser,p
     browser,p=launch()
     # Vorversion: eine Rechenaufgabe mit Tipp, eine fertige und eine
@@ -60,7 +61,7 @@ with ThreadingHTTPServer(('127.0.0.1',0),Release) as server, TemporaryDirectory(
     browser.close()
     previous=False
     browser,p=launch()
-    assert p.evaluate('state')==old['state']
+    assert p.evaluate('state')==dict(old['state'],voiceChoice=True,muted=True)
     for key in ['walls','duels']:
         assert p.evaluate('puzzles.'+key)==old['puzzles'][key]
     assert p.evaluate("puzzles.solutions[10]")==[[2,3,2]]

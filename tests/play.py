@@ -12,6 +12,7 @@ with sync_playwright() as pw:
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.set_default_timeout(5000)
     p.goto(url)
+    p.click('#quiet')
     p.evaluate('document.fonts.ready')
     tap=p.tap
     ev=p.evaluate

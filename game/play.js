@@ -23,8 +23,9 @@ let dinoTimer
 function showPage(name,back,label){
  clearTimeout(dinoTimer)
  clearTimeout(timer)
- window.speechSynthesis?.cancel()
+ stopVoice()
  document.body.dataset.page=name
+ resetVoice()
  main.hidden=name!=='math'
  home.hidden=!['front','practice'].includes(name)
  routes.hidden=name!=='front'
@@ -58,6 +59,7 @@ function front(){
   '<button>'+icon+word+'<span aria-hidden="true">›</span></button>').join('')
  routes.firstChild.onclick=library
  routes.lastChild.onclick=hub
+ guide(phrases.home,'#routes')
 }
 function picker(key,values,labels){
  return '<div class="picker" data-key="'+key+'">'+values.map((v,i)=>
@@ -89,12 +91,17 @@ function hub(){
    puzzles[btn.parentNode.dataset.key]=JSON.parse(btn.dataset.value)
    for(const node of btn.parentNode.children)node.setAttribute('aria-pressed',node===btn)
    persist();playLabels()
+   const ask=btn.closest('[data-key=strength]')&&canChooseStart()
+   say(joinWords(previewButton(btn),ask&&phrases.first),btn)
   }
  }
  playLabels()
  $('#goWall').onclick=()=>openWall(false)
  $('#goDuel').onclick=()=>openDuel()
+ const wide=$('#goDuel').getBoundingClientRect().left>$('#goWall').getBoundingClientRect().right
+ guide(joinWords(wide?phrases.hubWide:phrases.hub,canChooseStart()&&phrases.together),'.modes')
 }
+function canChooseStart(){return puzzles.strength!==2&&!underway(puzzles.duels[duelKey()])}
 function playLabels(){
  const w=puzzles.walls[wallKey()],d=puzzles.duels[duelKey()]
  $('#goWall').textContent=w&&w.index<3?'Weiter · '+(w.index+1)+' / 3':'Mauern bauen'
@@ -112,7 +119,7 @@ function openWall(fresh){
  selectedError=null
  persist()
  showPage('wall',hub,'Knobeln')
- wallScreen()
+ wallScreen(true)
 }
 const brickNames=['Unten links','Unten in der Mitte','Unten rechts','Mitte links','Mitte rechts','Oben']
 function miniWall(a,b){
@@ -123,6 +130,7 @@ function miniWall(a,b){
 function showRule(){
  $('#example').innerHTML='<h2>So geht’s</h2><div class="samples">'+miniWall(2,1)+miniWall(3,2)+'</div><p>Die zwei Steine unten ergeben den Stein darüber.</p><p>Nur Zahlen ab 1.</p>'
  $('#guide').showModal()
+ say(joinWords(phrases.wall,phrases.example),'#example')
 }
 function showCollection(found){
  const list=$('#foundList')
@@ -141,6 +149,7 @@ function showCollection(found){
   list.append(tile)
  }
  $('#collection').showModal()
+ say(phrases.collection,'#foundList')
  list.scrollTop=list.scrollHeight
 }
 $('#closeList').onclick=()=>$('#collection').close()
@@ -148,9 +157,15 @@ function nextWall(){
  selectedError=null
  walls.index++;persist()
  if(walls.index===3)wallEnd()
- else wallScreen()
+ else wallScreen(true)
 }
-function wallScreen(){
+function wallScreen(fresh=false){
+ const restore=rememberFocus(puzzle)
+ drawWall()
+ restore()
+ wallSpeech(fresh)
+}
+function drawWall(){
  const w=walls.walls[walls.index]
  const full=!w.values.includes(null)
  const free=walls.stage===3
@@ -201,7 +216,7 @@ function wallScreen(){
    more.onclick=()=>{
     w.extra=true;w.solved=false;w.duplicate=false
     w.values=w.fixed.slice();w.active=0
-    persist();wallScreen()
+    persist();wallScreen(true)
    }
    $('.solvedActions').append(more)
   }
@@ -257,7 +272,6 @@ function wallScreen(){
    // Weitersuchen bleibt sie zum Bearbeiten liegen.
    w.solved=!(w.extra&&w.duplicate)
    persist()
-   if(w.solved)beep(740)
    selectedError=null
   }else selectedError=0
   wallScreen()
@@ -265,6 +279,7 @@ function wallScreen(){
 }
 function wallEnd(){
  puzzle.innerHTML='<article class="ending">'+bricks+'<h1>Geschafft!</h1><p>3 von 3 Mauern gebaut</p><div class="actions"><button class="primary" id="done">Zum Start</button><button id="again">Neue Runde</button></div></article>'
+ guide(phrases.wallEnd,'.ending')
  $('#done').onclick=front
  $('#again').onclick=()=>openWall(true)
 }
@@ -281,14 +296,20 @@ function openDuel(){
  puzzle.innerHTML='<div class="gameTitle"><h2>Dino-Duell</h2><span>'+strengths[duel.strength]+'</span></div>'+
  '<div class="arena"><div class="nest"><div id="rival"></div><article><p id="eggCount"></p><div id="eggs"></div></article></div><div class="controls"><div id="turn" role="status"></div><div id="moves"></div></div></div>'
  $('#rival').append($('#buddy'))
- duelScreen()
+ duelScreen(true)
 }
 function playMove(n){
  duel.moves.push(n)
  persist()
  duelScreen()
 }
-function duelScreen(){
+function duelScreen(first=false){
+ const restore=rememberFocus(puzzle)
+ drawDuel()
+ restore()
+ duelSpeech(first||duel.moves.length===1&&duel.dinoFirst)
+}
+function drawDuel(){
  clearTimeout(dinoTimer)
  const {left,dinoTurn,winner}=duelState(duel)
  const choosing=duel.dinoFirst===null
@@ -334,7 +355,6 @@ function duelScreen(){
   if(dinoTurn)dinoTimer=setTimeout(()=>playMove(pick(dinoOptions(left,duel.strength))),950)
   return
  }
- beep(lost?360:760)
  if(lost){
   action('Nochmal',()=>{
    // Gleiche Eierzahl und gleicher erster Dinozug.
@@ -358,3 +378,4 @@ function duelScreen(){
  action('Fertig',()=>{duel.finished=true;persist();hub()},false,'rewind')
 }
 front()
+if(!state.voiceChoice&&window.speechSynthesis)askAudio()

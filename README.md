@@ -51,7 +51,15 @@ Eine Runde besteht aus zehn Aufgaben. Es gibt kein Zeitlimit. Fragen wie „Wie 
 
 Auf jeder Stufe stehen acht Übungen zur Wahl. Es gibt gemischte Aufgaben, Plus, Minus, Lücken zum Ausfüllen, Zahlenvergleiche, Zahlenfolgen, Sachaufgaben und das Bauen von Zahlen. Alle Stufen sind von Anfang an frei wählbar.
 
-**Vorlesen** nutzt die deutsche Sprachausgabe des Geräts, sofern verfügbar. Das Lautsprechersymbol schaltet Spieltöne und Vorlesen gemeinsam ein oder aus. Beim ersten Besuch ist der Ton aus. Eine bereits gespeicherte Einstellung bleibt erhalten. Wenn der Ton aus ist und du auf **Vorlesen** tippst, fragt das Spiel zuerst nach. **Ja** schaltet den Ton ein und liest die Aufgabe vor. Bei **Lieber leise** bleibt der Ton aus.
+### Dino spricht
+
+Beim ersten Öffnen nach dem Update erscheint auf Geräten mit Sprachausgabe einmal die Wahl **Dino spricht** oder **Lieber leise**. Das gilt auch bei einem vorhandenen Spielstand. Der Lautsprecher schaltet Sprache und Töne gemeinsam um. Leise bleibt es auch beim Antippen von Äpfeln.
+
+Tippe im Menü auf das **Ohr** und dann auf eine Karte, um die Erklärung zu hören. Die Karte öffnet sich erst beim nächsten normalen Antippen. Wenn du das Spiel schon kennst, tippe direkt darauf. Im Spiel wiederholt **Vorlesen** oder das Ohr die Erklärung. Beim Tippen verstummt Dino. Ein Wechsel zum nächsten Feld sagt nichts darüber aus, ob die letzte Eingabe stimmt.
+
+Bei Feldern für eine einzelne Ziffer wechselt das Spiel selbst zum nächsten Feld. Für längere Eingaben kannst du mit dem Pfeil wechseln oder das gewünschte Feld direkt antippen. Erst mit dem Haken prüfst du deine Lösung.
+
+Die [deutschen Sprechtexte](Sprechtexte.md) verwenden die Stimme des Geräts. Je nach Browser ist vor der ersten Ansage eine Berührung nötig.
 
 **Tipp** hilft beim nächsten Rechenschritt. Nur wenn du einen Tipp angefordert hast, bleibt der Lösungsweg nach der richtigen Antwort sichtbar. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Nach einem Fehlversuch oder Tipp kommt die Aufgabe nach zwei weiteren Aufgaben noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
 
@@ -82,3 +90,5 @@ Mit `node tests/questions.cjs` die Aufgabenerzeugung prüfen. Bei laufendem Webs
 Die Knobelspiele lassen sich mit `node tests/puzzles.cjs` und bei laufendem Server mit `python3 tests/play.py` prüfen.
 
 Mit `python3 tests/upgrade.py` wird die Übernahme früherer Spielstände in einem eigenen, vorübergehenden Browserprofil geprüft. Dazu wird der frühere Git-Stand `4171dd9` benötigt.
+
+Mit `python3 tests/sprache.py` bei laufendem Server die Sprachanfragen, den Abbruch, die Stummschaltung und den Tastaturfokus prüfen. Die Stimmqualität muss zusätzlich am Gerät geprüft werden.

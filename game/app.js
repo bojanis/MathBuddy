@@ -29,12 +29,14 @@ function save(){
  try{localStorage.setItem(storeKey,JSON.stringify(state))}
  catch{ $('#notice').hidden=false }
 }
-let level,activity,round,timer,audio,busy
+let level,activity,round,timer,audio,busy,playingTone
+if(!state.voiceChoice)state.muted=true
 function beep(hz){
- if(state.muted||!window.AudioContext)return
+ if(state.muted||!state.voiceChoice||document.hidden||holding||!window.AudioContext)return
  try{
   audio??=new AudioContext()
   const tone=audio.createOscillator(), gain=audio.createGain()
+  playingTone=tone
   tone.frequency.value=hz
   gain.gain.value=.09
   gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22)
@@ -46,12 +48,13 @@ sound.setAttribute('aria-pressed',!state.muted)
 function setMuted(muted){
  state.muted=muted
  sound.setAttribute('aria-pressed',!muted)
- if(muted)window.speechSynthesis?.cancel()
+ if(muted){interrupt();previewMode(false)}
  save()
 }
 sound.onclick=()=>{
+ state.voiceChoice=true
  setMuted(!state.muted)
- beep(680)
+ if(!state.muted)replay()
 }
 function svg(content){
  return '<svg aria-hidden="true" viewBox="0 0 64 64" stroke="#20274c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+content+'</svg>'
@@ -76,6 +79,7 @@ function library(){
  $('#byLevel').setAttribute('aria-pressed',!book.active)
  $('#byTopic').setAttribute('aria-pressed',!!book.active)
  if(book.active)return topicMenu()
+ guide(phrases.levels,'#paths')
  const l=state.level, a=state.lastActivity?.[l]??0
  const previous=current(l,a)
  const resume=previous && previous.stars<10
@@ -88,7 +92,7 @@ function library(){
   const btn=document.createElement('button')
   btn.innerHTML='<span>Stufe '+(i+1)+'</span>Bis '+max
   btn.setAttribute('aria-pressed',state.level===i)
-  btn.onclick=()=>{state.level=i;save();library();$('#levels').children[i].focus({preventScroll:true})}
+  btn.onclick=()=>{state.level=i;save();library();const target=$('#levels').children[i];target.focus({preventScroll:true});say(previewButton(target),target)}
   $('#levels').append(btn)
  })
  $('#activities').replaceChildren()
@@ -181,7 +185,9 @@ function score(){
  $('#progress').setAttribute('aria-label','Fortschritt anzeigen, '+round.stars+' von 10 Sternen')
 }
 function render(){
+ const moveFocus=choices.contains(document.activeElement)
  busy=false;score()
+ ear.hidden=true
  const q=round.task,v=q.visual
  $('main .helpers').hidden=false
  eq.className='';message.className=''
@@ -202,58 +208,30 @@ function render(){
   choices.append(btn)
  })
  message.textContent=q.prompt
- if(q.asked)hint()
+ if(moveFocus)choices.querySelector('button:enabled')?.focus({preventScroll:true})
+ guide(mathSpeech(q,round.stars===0||activity===0),'#card')
+ if(q.asked)hint(false)
  else if(q.helped) message.textContent='Versuch es noch mal!'
 }
-function hint(){
+function hint(read=true){
  if(busy)return
  const q=round.task
  q.asked=true; q.helped=true
  message.className='explain'
  message.textContent=q.hint
+ if(read)say(mathHint(q),message)
  save()
 }
 $('#hint').onclick=hint
 $('#listen').hidden=!window.speechSynthesis
-$('#quiet').onclick=()=>$('#audioChoice').close()
-$('#speakNow').onclick=()=>{
- $('#audioChoice').close()
- setMuted(false)
- readTask()
-}
-$('#listen').onclick=()=>{
- if(busy&&!main.hidden)return
- if(state.muted)$('#audioChoice').showModal()
- else readTask()
-}
-function readTask(){
- if(state.muted)return
- if(!$('#study').hidden)return speakGerman(topicSpeech())
- if(busy)return
- const q=round.task
- const v=q.visual
- const words=q.text.includes('=') ? (v.gap
-  ? v.a+' plus wie viel ergibt '+v.total+'?'
-  : 'Wie viel ist '+v.a+(v.minus?' minus ':' plus ')+v.b+'?') : q.text
- const extra=v.type==='line'?v.row.join(', ').replace('?','Lücke')+'.':''
- const answers=q.options.slice(0,-1).join(', ')+' oder '+q.options.at(-1)+'?'
- speakGerman([words,extra,q.asked?q.hint:'',answers].filter(Boolean).join(' '))
-}
-function speakGerman(text){
- const utterance=new SpeechSynthesisUtterance(text)
- utterance.lang='de-DE'
- const voice=speechSynthesis.getVoices().find(v=>/^de[-_]DE$/i.test(v.lang))
- if(voice)utterance.voice=voice
- utterance.rate=.84
- window.speechSynthesis.cancel()
- window.speechSynthesis.speak(utterance)
-}
+$('#listen').onclick=()=>replay()
 function answer(btn,value){
  if(busy)return
- window.speechSynthesis?.cancel()
+ stopVoice()
  const q=round.task
  if(value!==q.answer){
-  btn.disabled=true;btn.className='wrong';beep(215)
+  btn.disabled=true;btn.className='wrong';say(phrases.wrong,message)
+  if(document.activeElement===document.body)choices.querySelector('button:enabled')?.focus({preventScroll:true})
   ;(q.wrong??=[]).push(value)
   q.helped=true
   if(!q.asked)message.textContent='Versuch es noch mal!'
@@ -270,7 +248,7 @@ function answer(btn,value){
  score()
  message.className=''
  message.textContent=pick(['Prima!','Genau richtig!','Gut überlegt!'])
- beep(820);celebrate()
+ guide(joinWords(phrases.correct,q.asked&&phrases.continue),message);celebrate()
  round.task=round.stars===10?null:nextTask(round,level,activity)
  if(round.stars===10)round.review.forEach(r=>r.due=Math.max(0,r.due-10))
  save()
@@ -278,18 +256,23 @@ function answer(btn,value){
  if(q.asked){
   message.className='explain'
   message.textContent=explain(q)
+  replayButton()
   $('main .helpers').hidden=true
   choices.innerHTML='<button class="end yes">Weiter ›</button>'
   choices.firstChild.onclick=advance
+  choices.firstChild.focus({preventScroll:true})
  }else timer=setTimeout(advance,1250)
 }
 function finish(){
+ replayButton()
  eq.className='words';eq.textContent='10 Sterne! Geschafft!'
  picture.innerHTML=star.repeat(10)
  $('main .helpers').hidden=true
  message.textContent='Noch eine Runde?'
  choices.innerHTML='<button>Nochmal</button><button>'+(level<3?'Nächste Stufe':'Übungen')+'</button>'
  for(const btn of choices.children)btn.className='end'
+ choices.firstChild.focus({preventScroll:true})
+ guide(level<3?phrases.mathEnd:phrases.lastEnd,choices)
  choices.firstChild.onclick=()=>start(level,activity)
  choices.lastChild.onclick=()=>level<3?start(level+1,activity):library()
  celebrate()

@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.set_default_timeout(4000)
     page.goto(url)
+    page.click('#quiet')
     assert page.locator('html').get_attribute('lang')=='de'
     assert page.title()=='Mathe-Dino'
     assert page.url==url
@@ -59,6 +60,7 @@ with sync_playwright() as pw:
       speechSynthesis.speak=utterance=>{spoken=utterance}
       window.setTimeout=f=>queue.push(f)
       check(state.muted,'Stumm starten')
+      $('#quiet').click()
       start(0,0)
       $('#listen').click()
       check(!spoken && $('#audioChoice').open,'Erst fragen')

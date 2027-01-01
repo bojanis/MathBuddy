@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.goto(url)
+    p.click('#quiet')
     p.tap('#routes button:first-child')
     p.tap('#byTopic')
     p.tap('.domains button:nth-child(3)')

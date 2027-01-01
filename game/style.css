@@ -639,3 +639,37 @@ body[data-page="front"] #subtitle{max-width:51%}
 }
 
 #study [data-switch]{background:#adebff}
+
+/* Ein gemeinsamer Hörknopf hält die Auswahlflächen groß. */
+#ear{background:#d7f4ff;border:2.5px solid;border-radius:28px;box-shadow:0 3px var(--ink);height:46px;gap:4px;padding:0 12px;font-size:17px}
+#ear svg{width:26px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round}
+#ear[aria-pressed=true]{background:#ffdc6b}
+#ear.replay{width:46px;padding:4px}
+#ear.replay b{display:none}
+.speaking{outline:3px solid #7957c9;outline-offset:3px;border-radius:14px}
+.speaking:focus-visible{outline:4px solid #673bb9}
+#audioChoice .actions{display:flex}
+#speakNow{background:#92ecbe}
+#quiet{background:#eee9ff}
+@media(max-width:980px){
+ body:is([data-page="hub"],[data-page="practice"]) .brand{display:none}
+ body:is([data-page="hub"],[data-page="practice"]) #library{position:static;transform:none}
+}
+@media(max-width:580px),(max-height:500px){
+ #ear{height:40px;font-size:15px;padding:0 7px;gap:2px}
+ #ear svg{width:22px}
+ #ear.replay{width:41px}
+ header .tools{gap:6px}
+ body[data-page="front"] .brand{font-size:clamp(16px,4.7vw,22px);padding:0}
+ body[data-page="front"] .brand svg{width:26px}
+}
+@media(max-width:390px){
+ body[data-page="front"] .brand svg{display:none}
+ body[data-page="front"] #ear{width:44px}
+ body[data-page="front"] #ear b{display:none}
+ #library{font-size:16px}
+}
+@media(max-width:350px){
+ #ear:not(.replay){padding:0 5px}
+ #ear b{display:none}
+}

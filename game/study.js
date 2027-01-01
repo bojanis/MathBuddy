@@ -30,8 +30,9 @@ const topicArt=[
  svg('<circle cx="32" cy="32" r="26" fill="#fff"/><path fill="none" d="M32 14V32L45 38" stroke-width="5"/><circle cx="32" cy="32" r="4" fill="#ffdf52"/>'),
  svg('<circle cx="22" cy="23" r="18" fill="#ff90b3"/><path fill="#fff" d="M36 15L59 54H13Z"/>')
 ]
-function topicMenu(){
+function topicMenu(auto=true){
  $('#practice').hidden=$('#banner').hidden=true
+ guide(phrases.topics,'.domains',auto)
  const box=$('#topics')
  box.hidden=false
  const [title,tint,items]=domains[book.group]
@@ -44,7 +45,9 @@ function topicMenu(){
    return '<button data-id="'+id+'"><b style="background:'+tint+'">'+sample+'</b><span>'+label+'</span><small>'+note+'</small></button>'
   }).join('')+'</div>'
  Array.from(box.querySelectorAll('.domains button')).forEach((btn,k)=>btn.onclick=()=>{
-  book.group=k;keepBook();topicMenu()
+  book.group=k;keepBook();topicMenu(false)
+  const target=box.querySelector('.domains').children[k]
+  target.focus({preventScroll:true});say(menuLines.groups[k],target)
  })
  for(const btn of box.querySelectorAll('[data-id]'))btn.onclick=()=>openTopic(btn.dataset.id)
 }
@@ -65,6 +68,8 @@ function openTopic(id){
   lesson.index=0
  }
  renderTopic()
+ if(lesson.tasks[lesson.index].solved)replayButton()
+ announceTopic()
 }
 function shapeIcon(k){
  const path=['<circle cx="32" cy="32" r="25"','<rect x="8" y="8" width="48" height="48" rx="3"',
@@ -134,18 +139,10 @@ function topicControls(q){
  return '<div class="'+(q.pay||q.order?'options':'pad')+'">'+keys.map(v=>
   '<button data-key="'+v+'" '+(q.order&&q.input.includes(v)?'disabled':'')+'>'+(q.pay?token(v):v)+'</button>').join('')+'</div>'
 }
-function topicSpeech(){
- const q=lesson.tasks[lesson.index]
- const words=s=>s.replaceAll('_',' Lücke ').replaceAll('−',' minus ').replaceAll('+',' plus ').replaceAll('=',' gleich ').replace('→',' nach ')
- const lines=q.order?q.order.join(', '):q.coins?q.coins.map(x=>x+(q.unit==='ct'?' Cent':' Euro')).join(', '):
-  q.cells?'Oben '+q.cells[1]+' und '+q.cells[2]+'. Links '+q.cells[3]+' und '+q.cells[6]+'.':
-  q.lines.map(words).join('. ')
- const options=q.choices?.map(v=>q.pictures?shapeNames[v]:signs.includes(v)?['kleiner','gleich','größer'][signs.indexOf(v)]:v).join(', ')
- return [words(q.prompt),lines,options,q.hint?words(q.tip):''].filter(Boolean).join('. ')
-}
 function responseText(q){
  if(q.solved){
   if(q.pictures)return 'Richtig! '+shapeNames[q.input[0]]
+  if(q.hour)return 'Richtig! '+q.input[0]+' · '+clockName(q.input[0])
   if(q.choices)return 'Richtig! '+q.input[0]
   return 'Richtig!'
  }
@@ -163,17 +160,20 @@ function renderTopic(){
  const filled=q.mirror||q.pay?q.input.length>0:q.answer.every((_,k)=>Number.isInteger(q.input[k])||!!q.input[k])
  $('#score').textContent=(lesson.index+Number(!!done))+' / 3'
  $('#progress').setAttribute('aria-label','Fortschritt anzeigen, '+$('#score').textContent+' Sterne')
- study.innerHTML='<div class="studyCard"><p class="roundTitle">'+skills[q.id][0]+' · '+(lesson.index+1)+' von 3</p>'+
+ const markup='<div class="studyCard"><p class="roundTitle">'+skills[q.id][0]+' · '+(lesson.index+1)+' von 3</p>'+
   '<h2>'+q.prompt+'</h2><div class="work">'+worksheet(q)+'</div></div>'+
   '<div class="toolsStudy"><div class="response" role="status">'+responseText(q)+'</div>'+
   (done?'<button class="primary" data-next>'+(lesson.index===2?'Fertig ✓':'Weiter ›')+'</button>':
   topicControls(q)+'<div class="submit">'+(!q.choices&&!q.mirror?'<button data-erase aria-label="Zurück">⌫</button>':'')+
   fieldArrow(q)+'<button data-check class="primary" '+(filled?'':'disabled')+'>Prüfen ✓</button></div>'+
   '<div class="helpers"><button data-tip>'+$('#hint').innerHTML+'</button>'+(window.speechSynthesis?'<button data-read>'+$('#listen').innerHTML+'</button>':'')+'</div>')+'</div>'
+ updateStudy(markup,q)
  if(done)study.querySelectorAll('.work button').forEach(b=>b.disabled=true)
  keepBook()
 }
 function finishTopic(id){
+ replayButton()
+ guide(phrases.topicEnd,'#study')
  delete lesson.tasks
  keepBook()
  window.scrollTo(0,0)
@@ -186,8 +186,8 @@ study.onclick=e=>{
  if('exit' in d)return library()
  if(d.again)return openTopic(d.again)
  const q=lesson.tasks[lesson.index], input=q.input
- if('read' in d)return $('#listen').click()
- window.speechSynthesis?.cancel()
+ if('read' in d)return replay()
+ stopVoice()
  if('next' in d){
   if(lesson.index===2)return finishTopic(q.id)
   lesson.index++
@@ -198,7 +198,7 @@ study.onclick=e=>{
    q.solved=true
    lesson.total++
    if(!q.hint&&!q.missed)lesson.independent++
-   beep(820)
+
   }else{
    q.missed=q.retry=q.replace=true
    q.at=0
@@ -242,4 +242,14 @@ study.onclick=e=>{
   }
  }
  renderTopic()
+ if('next' in d){
+  ear.hidden=true
+  announceTopic()
+  study.querySelector('button:enabled')?.focus({preventScroll:true})
+ }
+ if('tip' in d)say(topicHint(q),'.response')
+ if('check' in d){
+  if(q.solved){replayButton();announceTopic();study.querySelector('[data-next]').focus({preventScroll:true})}
+  else say(phrases.wrong,'.response')
+ }
 }

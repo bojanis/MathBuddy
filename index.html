@@ -4,7 +4,7 @@
 <meta name="description" content="Mit Mathe-Dino spielerisch rechnen lernen. Rechnen, Zahlenmauern und Dino-Duell für die erste Klasse.">
 <meta name="apple-mobile-web-app-title" content="Mathe-Dino">
 <meta name="google" content="notranslate">
-<link rel="stylesheet" href="game/style.css?v=eingabe-1">
+<link rel="stylesheet" href="game/style.css?v=stimme-1">
 <body>
 <svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -19,7 +19,8 @@
 <header>
 <button class="brand" aria-label="Mathe-Dino – Startseite"><svg viewBox="-2 -2 56 56"><use href="#star"/><g fill="#20274c"><ellipse cx="19" cy="27" rx="2.2" ry="3.1"/><ellipse cx="33" cy="27" rx="2.2" ry="3.1"/></g><path d="M22 33q4 5 8 0" fill="none" stroke="#20274c" stroke-width="2.4" stroke-linecap="round"/></svg>Mathe-Dino</button>
 <button id="library" hidden><span>‹</span> Übungen</button>
-<div class="tools"><button class="badge" id="progress"><svg viewBox="-2 -2 56 56"><use href="#star"/></svg><span id="score"></span></button>
+<div class="tools">
+<button id="ear" aria-pressed="false" aria-label="Zuhören" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13C5 1 21 0 23 10c2 8-7 10-7 15-1 6-10 5-10-2M10 13c0-6 8-6 8 0 0 4-6 3-6 8M26 6q6 7 0 14"/></svg><b>Zuhören</b></button><button class="badge" id="progress"><svg viewBox="-2 -2 56 56"><use href="#star"/></svg><span id="score"></span></button>
 <button id="sound" aria-label="Ton und Vorlesen" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9H6L12 4V20L6 15H2Z" fill="currentColor"/><path class="waves" d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/><path class="off" d="M16 9L22 15M16 15L22 9"/></svg></button></div>
 </header>
 <div id="home">
@@ -77,7 +78,7 @@
 <dialog id="audioChoice" aria-labelledby="audioTitle">
   <h2 id="audioTitle">Ton einschalten?</h2>
   <div class="actions">
-    <button id="speakNow" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#86d8ff"/><path d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>Ja</button>
+    <button id="speakNow" class="primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#86d8ff"/><path d="M16 9Q19 12 16 15M19 5Q25 12 19 19"/></svg>Dino spricht</button>
     <button id="quiet" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9H6L12 4V20L6 15H2Z" fill="#ddd4ff"/><path d="M16 9L22 15M22 9L16 15"/></svg>Lieber leise</button>
   </div>
 </dialog>
@@ -90,5 +91,5 @@
 <h2>Mein Fortschritt</h2><p id="summary"></p><div id="details"></div>
 <p class="fine">„Auf Anhieb“ zeigt, wie viele Aufgaben du gleich beim ersten Versuch ohne Tipp gelöst hast. Auch mit Hilfe gibt es einen Stern. Dein Fortschritt bleibt in diesem Browser gespeichert.</p></dialog>
 <p id="notice" hidden>Speichern klappt gerade nicht. Wenn du die Seite schließt oder neu lädst, geht dein Fortschritt verloren.</p>
-<script src="game/lessons.js?v=eingabe-1"></script><script src="game/puzzles.js?v=eingabe-1"></script><script src="game/topics.js?v=eingabe-1"></script><script src="game/app.js?v=eingabe-1"></script><script src="game/study.js?v=eingabe-1"></script><script src="game/play.js?v=eingabe-1"></script>
+<script src="game/lessons.js?v=stimme-1"></script><script src="game/puzzles.js?v=stimme-1"></script><script src="game/topics.js?v=stimme-1"></script><script src="game/app.js?v=stimme-1"></script><script src="game/study.js?v=stimme-1"></script><script src="game/texte.js?v=stimme-1"></script><script src="game/voice.js?v=stimme-1"></script><script src="game/play.js?v=stimme-1"></script>
 </body></html>
