@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const vm = require('node:vm')
-const rules = fs.readFileSync(__dirname+'/../game/lessons.js','utf8')
+const rules = ['lessons','topics','mixed'].map(n=>fs.readFileSync(__dirname+'/../game/'+n+'.js','utf8')).join('\n')
 const {makeTask,explain,nextTask,limits} = vm.runInNewContext(rules+';({makeTask,explain,nextTask,limits})')
 for (let l=0;l<4;l++){
  for(let kind=1;kind<=7;kind++){

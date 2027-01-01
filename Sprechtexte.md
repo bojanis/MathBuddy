@@ -2,6 +2,8 @@
 
 Alle deutschen Sprechtexte für den sprechenden Dino. Die Beispiele in eckigen Klammern wechseln mit der Aufgabe. Dino setzt die Sätze je nach Spielstand zusammen. Am Anfang hört das Kind die längere Erklärung. Nach zwei abgeschlossenen Runden derselben Übung startet auch die nächste Runde mit der kurzen Frage. Beim erneuten Anhören kommt die ausführliche Fassung. Tipps gibt es auf Wunsch.
 
+In **Gemischt** erklärt Dino jede Aufgabenart beim ersten Mal pro Stufe. Beim Wechsel der Bedienung erinnert er kurz an das Antippen, die Zahlentasten oder den Haken. Mit **Vorlesen** kommt die ganze Erklärung.
+
 ## Zwei Beispiele
 
 **Erste Aufgabe**
@@ -192,7 +194,7 @@ Die Stunden reichen von eins bis zwölf. Zur vollen Stunde heißt es „ein Uhr�
 
 ### Übungen der vier Stufen
 
-- „Gemischt. Hier wechseln sich die Aufgaben ab.“
+- „Gemischt. Zehn Aufgaben mit Zahlen, Bildern und kleinen Rätseln.“
 - „Plus. Zähle Zahlen zusammen.“
 - „Minus. Nimm etwas weg.“
 - „Lücken füllen. Finde die fehlende Zahl.“

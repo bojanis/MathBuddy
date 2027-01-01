@@ -139,6 +139,7 @@ function makeTask(level,kind,index,first=false){
 }
 
 function nextTask(round,level,activity,first){
+ if(activity===0)return nextMixed(round,level,first)
  const index=round.stars
  const review=round.review.findIndex(item=>item.due<=index)
  if(review>=0){
@@ -146,7 +147,7 @@ function nextTask(round,level,activity,first){
   if(task.kind!==4) task.options=shuffle(task.options.slice())
   return task
  }
- const kind=activity||[1,2,7,3,5,4,6,2,1,6][index]
+ const kind=activity
  let task
  for(let tries=0;tries<20;tries++){
   task=makeTask(level,kind,index,first)

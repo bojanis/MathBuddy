@@ -675,3 +675,9 @@ body[data-page="front"] #subtitle{max-width:51%}
 }
 /* Gleiche Markierung für jede vorgelesene Uhrzeit, unabhängig von der Auswahl. */
 #study [data-pick].speaking{outline:4px solid #7957c9;outline-offset:2px;box-shadow:inset 0 0 0 4px #d8c6ff,0 4px var(--ink)}
+
+/* Die Symbole stehen beim Aufgabenwechsel an derselben Stelle wie der Hinweis. */
+.mixIcon{display:inline-flex;align-items:center;vertical-align:middle;gap:4px;color:var(--ink);font:700 17px/1 system-ui}
+.mixIcon svg{width:24px;height:24px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.roundTitle .mixIcon{margin-left:7px}
+@media(max-height:650px){.mixIcon svg{width:20px;height:20px}}

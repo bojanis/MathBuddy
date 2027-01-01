@@ -155,24 +155,38 @@ function responseText(q){
  if(q.id==='split')return 'Beide Zahlen größer als 0'
  return ''
 }
+function mixedIcon(q){
+ const keys=mixControl(q)==='key'
+ const icon=keys?'<rect x="3" y="2" width="24" height="26" rx="5" fill="#abe7ff"/><path d="M9 9h1m5 0h1m5 0h1M9 15h1m5 0h1m5 0h1M9 21h1m5 0h1m5 0h1"/>':
+  '<circle cx="11" cy="8" r="6" fill="#ffdf72"/><path fill="#fff" d="M9 17V8a2 2 0 0 1 4 0v6l10 2q3 1 2 5l-2 7H12L4 18q-1-3 2-3Z"/>'
+ return '<span class="mixIcon" aria-hidden="true"><svg viewBox="0 0 30 30">'+icon+'</svg>'+(q.id?' → ✓':'')+'</span>'
+}
 function renderTopic(){
  const q=lesson.tasks[lesson.index]
  q.input??=[]
  q.at??=0
  const done=q.solved
  const filled=q.mirror||q.pay?q.input.length>0:q.answer.every((_,k)=>Number.isInteger(q.input[k])||!!q.input[k])
- $('#score').textContent=(lesson.index+Number(!!done))+' / 3'
- $('#progress').setAttribute('aria-label','Fortschritt anzeigen, '+$('#score').textContent+' Sterne')
- const markup='<div class="studyCard"><p class="roundTitle">'+skills[q.id][0]+' · '+(lesson.index+1)+' von 3</p>'+
+ let heading=skills[q.id][0]+' · '+(lesson.index+1)+' von 3'
+ if(lesson.mixed){
+  score()
+  heading='Gemischt · '+lesson.position+' von 10'+(done?'':' '+mixedIcon(q))
+ }else{
+  $('#score').textContent=(lesson.index+Number(!!done))+' / 3'
+  $('#progress').setAttribute('aria-label','Fortschritt anzeigen, '+$('#score').textContent+' Sterne')
+ }
+ const last=lesson.mixed?lesson.position===10:lesson.index===2
+ const markup='<div class="studyCard"><p class="roundTitle">'+heading+'</p>'+
   '<h2>'+q.prompt+'</h2><div class="work">'+worksheet(q)+'</div></div>'+
   '<div class="toolsStudy"><div class="response" role="status">'+responseText(q)+'</div>'+
-  (done?'<button class="primary" data-next>'+(lesson.index===2?'Fertig ✓':'Weiter ›')+'</button>':
+  (done?'<button class="primary" data-next>'+(last?'Fertig ✓':'Weiter ›')+'</button>':
   topicControls(q)+'<div class="submit">'+(!q.choices&&!q.mirror?'<button data-erase aria-label="Zurück">⌫</button>':'')+
   fieldArrow(q)+'<button data-check class="primary" '+(filled?'':'disabled')+'>Prüfen ✓</button></div>'+
   '<div class="helpers"><button data-tip>'+$('#hint').innerHTML+'</button>'+(window.speechSynthesis?'<button data-read>'+$('#listen').innerHTML+'</button>':'')+'</div>')+'</div>'
  updateStudy(markup,q)
  if(done)study.querySelectorAll('.work button').forEach(b=>b.disabled=true)
- keepBook()
+ if(lesson.mixed)save()
+ else keepBook()
 }
 function finishTopic(id){
  replayButton()
@@ -192,6 +206,7 @@ study.onclick=e=>{
  if('read' in d)return replay()
  stopVoice()
  if('next' in d){
+  if(lesson.mixed)return showRoundTask()
   if(lesson.index===2)return finishTopic(q.id)
   lesson.index++
   window.scrollTo(0,0)
@@ -199,9 +214,11 @@ study.onclick=e=>{
  else if('check' in d){
   if(correctTopic(q,input)){
    q.solved=true
-   lesson.total++
-   if(!q.hint&&!q.missed)lesson.independent++
-
+   if(lesson.mixed)creditTask(q,!!(q.hint||q.missed))
+   else{
+    lesson.total++
+    if(!q.hint&&!q.missed)lesson.independent++
+   }
   }else{
    q.missed=q.retry=q.replace=true
    q.at=0

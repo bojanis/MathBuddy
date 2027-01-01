@@ -23,6 +23,10 @@ Alle vier Varianten sind direkt spielbar. Nach drei Mauern endet die Runde. Der 
 
 Unter **Stufen** wählst du eine Stufe und eine Übung. Mit **Weiter** setzt du die letzte Übung dieser Stufe fort. Jede der 32 Kombinationen hat einen eigenen Spielstand.
 
+**Gemischt** verbindet fünf Stufenaufgaben mit fünf Aufgaben aus den Themen. Die Reihenfolge wechselt. Ähnliche Eingaben kommen in kleinen Gruppen. Eine Hand bedeutet Antippen, ein Tastenfeld bedeutet Zahlen eingeben. Ein Pfeil zum Haken erinnert ans Prüfen. Eine Aufgabe lädt zum Knobeln ein. Ab Stufe 2 kann nach mehreren selbständigen Lösungen eine weitere Rechnung über einen Zehner dazukommen.
+
+Pro Stufe merkt sich Gemischt die letzten 30 Aufgaben, damit sie möglichst selten erneut auftauchen. Nach einem Fehler oder Tipp kommt die Aufgabe frühestens nach zwei anderen Aufgaben zurück. Das kann die Mischung verschieben. Auch angefangene Eingaben bleiben gespeichert. Die Sterne zählen nur für Gemischt. Deine eigenen Themenrunden laufen unabhängig davon weiter.
+
 ### Themen · 1. Klasse
 
 Hier wählst du das Thema selbst. Du kannst direkt mit jeder der 31 Übungen beginnen und jederzeit wechseln. Nach drei Aufgaben ist die Runde zu Ende. Mit **Themen** kommst du zur Auswahl zurück. **Noch mal** beginnt eine neue Runde. Bei angefangenen Übungen steht **Weiter**. Auch eingegebene Zahlen, gelegtes Geld und angefangene Spiegelbilder bleiben erhalten.
@@ -63,7 +67,7 @@ Nach zwei Runden derselben Übung lässt Dino die lange Einführung weg. **Vorle
 
 Die [deutschen Sprechtexte](Sprechtexte.md) verwenden die Stimme des Geräts. Je nach Browser ist vor der ersten Ansage eine Berührung nötig.
 
-**Tipp** hilft beim nächsten Rechenschritt. In den **Stufen** zeigt Dino nach einem angeforderten Tipp und der richtigen Antwort den Lösungsweg und liest ihn bei eingeschaltetem Ton vor. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Nach einem Fehlversuch oder Tipp kommt die Aufgabe nach zwei weiteren Aufgaben noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
+**Tipp** hilft beim nächsten Rechenschritt. Bei den klassischen Rechenaufgaben zeigt Dino nach einem angeforderten Tipp und der richtigen Antwort den Lösungsweg und liest ihn bei eingeschaltetem Ton vor. Das Kind kann ihn in Ruhe ansehen und dann auf **Weiter** tippen. Bei diesen Aufgaben kommt nach einem Fehlversuch oder Tipp die Aufgabe frühestens nach zwei weiteren Aufgaben noch einmal dran, gegebenenfalls in der nächsten Runde derselben Übung.
 
 ## Fortschritt ansehen
 
@@ -87,7 +91,7 @@ Nach Änderungen an `game/index.html` mit `python3 offline.py --startseite` die 
 
 Mit `node tests/topics.cjs` und bei laufendem Server mit `python3 tests/study.py` die neuen Themen prüfen.
 
-Mit `node tests/questions.cjs` die Aufgabenerzeugung prüfen. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.
+Mit `node tests/questions.cjs` die Aufgabenerzeugung und mit `node tests/mixed.cjs` die Mischung über mehrere Runden prüfen. Bei laufendem Webserver und installiertem Playwright für Python sowie Chromium führt `python3 tests/browser.py` die Browsertests in einem eigenen, leeren Profil aus.
 
 Die Knobelspiele lassen sich mit `node tests/puzzles.cjs` und bei laufendem Server mit `python3 tests/play.py` prüfen.
 

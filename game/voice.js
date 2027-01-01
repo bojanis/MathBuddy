@@ -169,7 +169,7 @@ function mathSpeech(q,full){
  else if(v.type==='blocks')question=level?phrases.quantity:phrases.count
  else if(v.gap)question=sentence('missing',v.a,v.total)
  else question=sentence(v.minus?'difference':'sum',v.a,v.b)
- return joinWords(question,full&&phrases.choose,full&&optionsSpeech(q.options))
+ return joinWords(question,(full||q.cue)&&phrases.choose,full&&optionsSpeech(q.options))
 }
 function mathHint(q){
  const v=q.visual,h=spokenHints
@@ -217,11 +217,11 @@ function topicSpeech(q,full){
  case 'train':text=joinWords(s('train',a,b),how(p.trainHow));break
  case 'table':text=joinWords(p.table,how(p.tableHow));break
  case 'plus10':case 'minus10':
-  text=joinWords(s(q.id==='plus10'?'bridgeUp':'bridgeDown',a,b),how(s('bridgeHow',b)),q.at===1?p.remainder:q.at===2?p.result:'')
+  text=joinWords(s(q.id==='plus10'?'bridgeUp':'bridgeDown',a,b),(full||q.cue)&&s('bridgeHow',b),q.at===1?p.remainder:q.at===2?p.result:'')
   break
  case 'double':text=s('double',a);break
- case 'half':text=joinWords(s('half',a),how(p.halves));break
- case 'parity':text=joinWords(s('parity',a),how(p.parityButtons));break
+ case 'half':text=joinWords(s('half',a),(full||q.cue)&&p.halves);break
+ case 'parity':text=joinWords(s('parity',a),(full||q.slot)&&p.parityButtons);break
  case 'sticks':text=joinWords(p.sticks,how(p.stickHow));break
  case 'tensLine':text=s('series',line.split(/\s+/).map(v=>v==='_'?p.blank:v).join(', '));break
  case 'money':text=joinWords(p.money,q.unit==='ct'?p.cent:p.euro);break
@@ -229,26 +229,31 @@ function topicSpeech(q,full){
  case 'clock':return p.clock
  case 'chart':text=q.pictures?p.most:joinWords(q.prompt,how(p.chartHow));break
  case 'shape':text=s('shape',(line==='Kreis'?'der ':'das ')+line);break
- case 'position':text=joinWords(p.position,how(p.arrows));break
+ case 'position':text=joinWords(p.position,(full||q.cue)&&p.arrows);break
  case 'pattern':text=p.pattern;break
  case 'mirror':text=joinWords(p.mirror,how(p.mirrorHow));break
  }
  const number=!q.mirror&&!q.pay&&!q.choices&&!q.order&&!q.bridge&&!q.coins&&!q.twins
- return joinWords(text,how(number&&(q.answer.length>1?p.keys:p.key)),fieldArrow(q)&&p.arrow,how(p.check))
+ const controls=full||q.cue
+ const pickCue=q.cue&&q.choices&&!['chart','position','parity'].includes(q.id)&&p.choose
+ const keyCue=controls&&number&&(q.answer.length>1?p.keys:p.key)
+ return joinWords(text,pickCue,keyCue,fieldArrow(q)&&p.arrow,controls&&p.check)
 }
 function topicResult(q){
- return joinWords(q.hour?sentence('clockDone',clockName(q.input[0])):phrases.correct,lesson.index===2?phrases.done:phrases.continue)
+ const last=lesson.mixed?lesson.position===10:lesson.index===2
+ return joinWords(q.hour?sentence('clockDone',clockName(q.input[0])):phrases.correct,last?phrases.done:phrases.continue)
 }
 function announceTopic(){
  const q=lesson.tasks[lesson.index]
  const same=lesson.tasks.slice(0,lesson.index).some(t=>!!t.pictures===!!q.pictures&&!!t.dots===!!q.dots)
- const familiar=lesson.total-lesson.index-Number(!!q.solved)>=6
+ const familiar=lesson.mixed?false:lesson.total-lesson.index-Number(!!q.solved)>=6
+ const full=lesson.mixed?q.intro:!same&&!familiar
  if(q.solved){
   guide(topicResult(q),'.studyCard',false)
   const brief=q.hour?sentence('clockDone',clockName(q.input[0])):phrases.correct
   say(familiar?brief:repeatText,'.studyCard')
- }else if(q.hour)sayClock(q,!same&&!familiar)
- else guide(topicSpeech(q,!same&&!familiar),'.studyCard')
+ }else if(q.hour)sayClock(q,full||q.cue)
+ else guide(topicSpeech(q,full),'.studyCard')
 }
 function wallSpeech(fresh){
  const w=walls.walls[walls.index],p=phrases

@@ -20,8 +20,8 @@ try{
   // Auch angefangene Aufgaben und Wiederholungen auf Deutsch anzeigen.
   for(const [key,r] of Object.entries(state.rounds)){
    const l=Number(key.split('-')[0])
-   if(r.task) describeTask(r.task,l)
-   for(const review of r.review) describeTask(review.task,l)
+   if(r.task&&!r.task.id)describeTask(r.task,l)
+   for(const review of r.review)if(!review.task.id)describeTask(review.task,l)
   }
  }
 }catch{ $('#notice').hidden=false }
@@ -108,7 +108,6 @@ $('.brand').onclick=()=>front()
 
 function start(l,a){
  if(book.active)setPath(false)
- showPage('math',library,'Übungen')
  level=l; activity=a
  const first=!state.last && level===0 && activity<=1
  state.last=[level,activity];state.level=level
@@ -118,10 +117,44 @@ function start(l,a){
  if(round.stars===10)round.stars=0
  round.task??=nextTask(round,level,activity,first)
  save()
+ showRoundTask()
+}
+
+// Alle zehn Aufgaben verwenden denselben Spielstand. Ein Themenschritt
+// leiht sich nur die Oberfläche, nie die eigenständige Dreier-Runde.
+function showRoundTask(){
+ const q=round.task
+ const fromTopic=study.contains(document.activeElement)
+ busy=false
+ if(q?.id){
+  const follow=fromTopic||choices.contains(document.activeElement)
+  showPage('study',library,'Übungen')
+  lesson={mixed:true,tasks:[q],index:0,position:round.stars+1}
+  renderTopic()
+  if(follow)study.querySelector('button:enabled')?.focus({preventScroll:true})
+  announceTopic()
+  return
+ }
+ showPage('math',library,'Übungen')
  $('#friend').append($('#buddy'))
  $('#lesson').textContent='Stufe '+(level+1)+' · '+titles[activity]+' · Bis '+limits[level]
- window.scrollTo(0,0)
- render()
+ score()
+ if(!q){busy=true;finish()}
+ else{
+  render()
+  if(fromTopic)choices.querySelector('button:enabled')?.focus({preventScroll:true})
+ }
+}
+
+function creditTask(q,helped){
+ round.stars++;round.total++
+ if(!helped)round.independent++
+ if(activity===0)markMixed(round,q,helped)
+ else if(helped)round.review.push({due:round.stars+2,task:{...q,asked:false,helped:false,wrong:[]}})
+ score()
+ round.task=round.stars===10?null:nextTask(round,level,activity)
+ if(round.stars===10)round.review.forEach(r=>r.due=Math.max(0,r.due-10))
+ save()
 }
 
 function apples(v){
@@ -209,7 +242,9 @@ function render(){
  })
  message.textContent=q.prompt
  if(moveFocus)choices.querySelector('button:enabled')?.focus({preventScroll:true})
- guide(mathSpeech(q,!familiarMath()&&(round.stars===0||activity===0)),'#card')
+ const full=activity===0?q.intro!==false:!familiarMath()&&round.stars===0
+ if(activity===0)message.insertAdjacentHTML('afterbegin',mixedIcon(q))
+ guide(mathSpeech(q,full),'#card')
  if(q.asked)hint(false)
  else if(q.helped) message.textContent='Versuch es noch mal!'
 }
@@ -242,18 +277,12 @@ function answer(btn,value){
  if($('#result')){
   $('#result').textContent=value;$('#result').className='yes'
  }
- round.stars++;round.total++
- if(!q.helped)round.independent++
- else round.review.push({due:round.stars+2,task:{...q,asked:false,helped:false,wrong:[]}})
- score()
+ creditTask(q,q.helped)
  message.className=''
  message.textContent=pick(['Prima!','Genau richtig!','Gut überlegt!'])
  if(!q.asked)guide(phrases.correct,message)
  celebrate()
- round.task=round.stars===10?null:nextTask(round,level,activity)
- if(round.stars===10)round.review.forEach(r=>r.due=Math.max(0,r.due-10))
- save()
- const advance=()=>round.stars===10?finish():render()
+ const advance=showRoundTask
  if(q.asked){
   message.className='explain'
   message.textContent=explain(q)

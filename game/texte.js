@@ -121,7 +121,7 @@ const phrases={
 }
 const menuLines={
  groups:['Zahlen. Zähle, sortiere oder zerlege Zahlen.','Rechnen bis zehn. Entdecke, wie Aufgaben zusammenpassen.','Rechnen bis zwanzig. Probiere Sprünge über die Zehn.','Zehner. Hier rechnest du in Zehnerschritten.','Alltag. Hier findest du Geld, Uhren und Diagramme.','Formen. Entdecke Muster und Spiegelbilder.'],
- levels:['Gemischt. Hier wechseln sich die Aufgaben ab.','Plus. Zähle Zahlen zusammen.','Minus. Nimm etwas weg.','Lücken füllen. Finde die fehlende Zahl.','Vergleichen. Finde die größere oder die kleinere Zahl.','Zahlenfolgen. Ergänze die Reihe.','Sachaufgaben. Höre eine Geschichte und rechne.','Zahlen bauen. Schau dir das Bild an und finde die Zahl.'],
+ levels:['Gemischt. Zehn Aufgaben mit Zahlen, Bildern und kleinen Rätseln.','Plus. Zähle Zahlen zusammen.','Minus. Nimm etwas weg.','Lücken füllen. Finde die fehlende Zahl.','Vergleichen. Finde die größere oder die kleinere Zahl.','Zahlenfolgen. Ergänze die Reihe.','Sachaufgaben. Höre eine Geschichte und rechne.','Zahlen bauen. Schau dir das Bild an und finde die Zahl.'],
  stage:['Baumeister. Baue von unten nach oben.','Detektiv. Finde die fehlenden Steine.','Profi. Hier kennst du nur drei Steine.','Freies Bauen. Du kennst nur die Spitze. Es gibt mehrere Lösungen.'],
  strength:['Locker. Wir spielen ganz entspannt.','Schlau. Am Ende passe ich besonders gut auf.','Meister. Hier gebe ich mein Bestes. Erst siehst du die Eier, dann wählst du den Start.']
 }

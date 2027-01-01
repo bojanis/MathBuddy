@@ -1,4 +1,5 @@
 """Mit Playwright und lokalem Chromium ausführen."""
+from pathlib import Path
 from shutil import which
 from sys import argv
 from playwright.sync_api import sync_playwright
@@ -53,6 +54,7 @@ with sync_playwright() as pw:
     page.click('#sound')
     page.evaluate('localStorage.clear()')
     page.reload()
+    page.add_script_tag(content=(Path(__file__).parent/'solve.js').read_text())
     page.evaluate('''() => {
       const check=(test,detail)=>{if(!test)throw Error(detail)}
       const queue=[]
@@ -75,6 +77,14 @@ with sync_playwright() as pw:
           for(let index=0; index<10;index++){
             const q=round.task
             check(document.body.scrollWidth <= innerWidth,JSON.stringify(q))
+            if(q.id){
+              check(!study.hidden&&lesson.mixed,'Gemischte Themenaufgabe')
+              if(index===1)study.querySelector('[data-tip]').click()
+              solveStudy(q)
+              check(round.stars===index+1,'Sterne in Gemischt')
+              study.querySelector('[data-next]').click()
+              continue
+            }
             $('#listen').click()
             check(spoken.lang==='de-DE' && spoken.text.includes(' oder '),'Vorlesesprache')
             const btn=choices.children[q.options.indexOf(q.answer)]
@@ -94,5 +104,43 @@ with sync_playwright() as pw:
       start(0,0)
       check(round.stars===0 && round.total===10,'Wiederholung')
     }''')
+    # Eine Themenrunde und eine Eingabe in Gemischt unabhängig speichern.
+    page.evaluate('''() => {
+      setMuted(true)
+      openTopic('plus10')
+      $('[data-key="4"]').click()
+      start(0,0)
+      while(mixControl(round.task)!=='key'){
+        const q=round.task
+        if(q.id){solveStudy(q);$('[data-next]').click()}
+        else{
+          choices.children[q.options.indexOf(q.answer)].click()
+          showRoundTask()
+        }
+      }
+      $('[data-key="0"]').click()
+    }''')
+    saved=page.evaluate('({round,book})')
+    assert saved['round']['task']['input']==[0]
+    page.reload()
+    page.click('#routes button:first-child')
+    page.click('#play')
+    assert page.evaluate('({round,book})')==saved
+    page.add_script_tag(content=(Path(__file__).parent/'solve.js').read_text())
+    page.evaluate('''() => {
+      const q=round.task
+      for(let i=1;i<q.answer.length;i++){
+        $('[data-field="'+i+'"]').click()
+        $('[data-key="0"]').click()
+      }
+      $('[data-check]').click()
+      if(!q.missed)throw Error('Fehlversuch')
+      solveStudy(q)
+      const copy=round.review.find(x=>mixKey(x.task)===mixKey(q))?.task
+      if(!copy||copy.input||copy.solved)throw Error('Wiederholung mit Eingabe')
+    }''')
+    page.reload()
+    assert page.evaluate('book')==saved['book']
+    assert page.evaluate('current(0,0).total')==saved['round']['total']+1
     assert not errors,errors
     print('Alle 32 Runden, Fehlversuche, Tipps, Neuladen, Aufgabenwechsel, Spielstände und Neustart erfolgreich geprüft')

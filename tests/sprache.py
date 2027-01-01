@@ -1,4 +1,5 @@
 """Prüft die tatsächlichen deutschen Sprachanfragen, ohne eine installierte Stimme vorauszusetzen."""
+from pathlib import Path
 from sys import argv
 from shutil import which
 from playwright.sync_api import sync_playwright
@@ -148,6 +149,7 @@ with sync_playwright() as pw:
       puzzles.completedDuels=0
       state.rounds={};book.rounds={};front()
     }''')
+    p.add_script_tag(content=(Path(__file__).parent/'solve.js').read_text())
     walkthrough="""silent=>{
       const check=(v,why)=>{if(!v)throw Error(why)}
       const hears=text=>check(silent?!pending:pending?.text.includes(text),text+' / '+pending?.text)
@@ -193,6 +195,13 @@ with sync_playwright() as pw:
        start(0,a)
        for(let i=0;i<10;i++){
         const q=round.task
+        if(q.id){
+         if(!silent)check(!!pending&&lesson.mixed,'Thema in Gemischt')
+         tap('[data-tip]');hears(topicHint(q))
+         solveStudy(q);hears('Richtig')
+         tap('[data-next]')
+         continue
+        }
         hears(mathSpeech(q,false))
         if(!silent)transcript.push([a,pending.text])
         if(i===0){
