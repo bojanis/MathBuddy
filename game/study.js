@@ -5,6 +5,12 @@ try{
  const saved=JSON.parse(localStorage.getItem(bookKey))
  if(saved?.rounds)book=saved
 }catch{ $('#notice').hidden=false }
+for(const q of book.rounds.clock?.tasks||[]){
+ if(!q.solved&&!q.clockVersion){
+  q.choices=clockOptions(q.hour,q.minutes,q.input?.[0])
+  q.clockVersion=2
+ }
+}
 function keepBook(){
  try{localStorage.setItem(bookKey,JSON.stringify(book))}
  catch{ $('#notice').hidden=false }
@@ -110,6 +116,13 @@ function worksheet(q){
  const art=illustration(q)
  return (art?'<div class="art">'+art+'</div>':'')+lines
 }
+function autoField(q){
+ return q.bridge||q.id==='swap'||q.train||q.sum<=10||q.single
+}
+function fieldArrow(q){
+ if(q.order||q.choices||q.mirror||q.answer.length<2||autoField(q))return ''
+ return '<button data-switch aria-label="Feld wechseln">'+(q.at?'←':'→')+'</button>'
+}
 function topicControls(q){
  if(q.mirror)return ''
  if(q.choices)return '<div class="options">'+q.choices.map((v,k)=>{
@@ -155,7 +168,7 @@ function renderTopic(){
   '<div class="toolsStudy"><div class="response" role="status">'+responseText(q)+'</div>'+
   (done?'<button class="primary" data-next>'+(lesson.index===2?'Fertig ✓':'Weiter ›')+'</button>':
   topicControls(q)+'<div class="submit">'+(!q.choices&&!q.mirror?'<button data-erase aria-label="Zurück">⌫</button>':'')+
-  '<button data-check class="primary" '+(filled?'':'disabled')+'>Prüfen ✓</button></div>'+
+  fieldArrow(q)+'<button data-check class="primary" '+(filled?'':'disabled')+'>Prüfen ✓</button></div>'+
   '<div class="helpers"><button data-tip>'+$('#hint').innerHTML+'</button>'+(window.speechSynthesis?'<button data-read>'+$('#listen').innerHTML+'</button>':'')+'</div>')+'</div>'
  if(done)study.querySelectorAll('.work button').forEach(b=>b.disabled=true)
  keepBook()
@@ -203,6 +216,7 @@ study.onclick=e=>{
    if(q.order)input.splice(+d.field,1)
    else {q.at=+d.field;q.replace=true}
   }
+  if('switch' in d){q.at=1-q.at;q.replace=true}
   if('pick' in d)input[0]=q.choices[d.pick]
   if('erase' in d){
    q.replace=false
@@ -223,8 +237,7 @@ study.onclick=e=>{
     const max=q.id.startsWith('tens')||q.sticks||q.coins?100:20
     q.replace=false
     input[q.at]=old!=null&&old*10+v<=max?old*10+v:v
-    const single=q.bridge||q.id==='swap'||q.train||q.sum<=10||q.single
-    if(q.at<q.answer.length-1&&(single||input[q.at]*10>max))q.at++
+    if(q.at<q.answer.length-1&&autoField(q)){q.at++;q.replace=true}
    }
   }
  }

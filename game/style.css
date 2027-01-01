@@ -477,7 +477,7 @@ body[data-page="front"] #subtitle{max-width:51%}
 #paths [aria-pressed=true]{background:var(--ink);color:#fff}
 #topics{max-width:860px;margin:26px auto}
 .domains{grid-template-columns:repeat(6,1fr)}
-.domains button,.skills button,.studyCard,.options button,.pad button,[data-erase]{border:var(--line);background:white;box-shadow:0 4px var(--ink);border-radius:20px}
+.domains button,.skills button,.studyCard,.options button,.pad button,:is([data-erase],[data-switch]){border:var(--line);background:white;box-shadow:0 4px var(--ink);border-radius:20px}
 .domains button{padding:10px 0;font-size:19px}
 .domains svg{width:50px;margin:0 auto 5px}
 .domains [aria-pressed=true]{background:var(--tint);box-shadow:0 5px var(--ink),inset 0 -6px #0001}
@@ -507,13 +507,13 @@ body[data-page="front"] #subtitle{max-width:51%}
 .toolsStudy{max-width:470px;margin:auto;width:100%}
 .response{font-size:19px;margin:12px auto 6px;min-height:28px;display:grid;place-items:center}
 .pad{grid-template-columns:repeat(5,1fr);gap:12px}
-.pad button,.options button,[data-erase]{font-size:clamp(23px,4vh,31px);border-radius:15px;min-height:var(--tile);padding:4px;flex:1}
+.pad button,.options button,:is([data-erase],[data-switch]){font-size:clamp(23px,4vh,31px);border-radius:15px;min-height:var(--tile);padding:4px;flex:1}
 .options svg{width:clamp(36px,12vw,60px);margin:auto}
 .options small{display:block;font-size:15px}
 .options button:disabled{opacity:.45}
 .options:has(.cash) button{padding:4px 0}
 .submit{margin:18px auto 0}
-[data-erase]{max-width:80px;background:#ffe4ef}
+:is([data-erase],[data-switch]){max-width:80px;background:#ffe4ef}
 #study .primary{margin:0 auto;justify-content:center;min-height:var(--tile);min-width:54%}
 #study .submit .primary{margin:0;flex:1}
 #study .primary:disabled{background:#fff1c1;color:#6b6271}
@@ -565,7 +565,7 @@ body[data-page="front"] #subtitle{max-width:51%}
  .studyCard{padding:16px 6px}
  .work{font-size:clamp(24px,7.6vw,36px);gap:6px}
  .options,.pad{gap:9px}
- .options button,.pad button,[data-erase]{border-width:2px;border-radius:12px}
+ .options button,.pad button,:is([data-erase],[data-switch]){border-width:2px;border-radius:12px}
  .response{font-size:16px}
 }
 @media(max-height:650px){
@@ -600,7 +600,7 @@ body[data-page="front"] #subtitle{max-width:51%}
  .work{font-size:24px}
  .response{margin:0 auto 4px}
  .pad,.options{gap:8px}
- .options button,.pad button,[data-erase]{font-size:20px;min-height:42px}
+ .options button,.pad button,:is([data-erase],[data-switch]){font-size:20px;min-height:42px}
  .options svg{width:36px}
  .sequence>*{width:38px}
  .cash{font-size:16px}
@@ -637,3 +637,5 @@ body[data-page="front"] #subtitle{max-width:51%}
  .spots i{width:14px}
  .mirror :is(i,button){width:clamp(35px,6.6vw,44px)}
 }
+
+#study [data-switch]{background:#adebff}

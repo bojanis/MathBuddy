@@ -29,6 +29,20 @@ const directions=['oben','rechts','unten','links']
 const signs=['<','=','>']
 const compareSign=(a,b)=>a===b?'=':a<b?'<':'>'
 const range=n=>Array.from({length:n},(_,i)=>i)
+// Alle drei Zeiten haben dieselbe Struktur. Keine ist durch die anderen beiden bestimmt.
+function clockOptions(hour,minutes,selected){
+ const value=hour+':'+String(minutes).padStart(2,'0')
+ const other=selected&&selected!==value?selected.split(':').map(Number):null
+ const mode=other?(other[0]===hour?0:other[1]===minutes?1:2):rand(3)
+ const hours=shuffle(range(12).map(x=>x+1).filter(x=>x!==hour&&x!==other?.[0]))
+ const mins=shuffle([0,15,30,45].filter(x=>x!==minutes&&x!==other?.[1]))
+ const options=other?[value,selected]:[value]
+ while(options.length<3){
+  const h=mode===0?hour:hours.pop(), m=mode===1?minutes:mins.pop()
+  options.push(h+':'+String(m).padStart(2,'0'))
+ }
+ return shuffle(options)
+}
 function makeTopic(id,i){
  const n=(lo,hi)=>from(lo,hi)
  const make=(prompt,tip,lines,answer,extra={})=>({
@@ -121,11 +135,11 @@ function makeTopic(id,i){
    make('Zehner minus','Rechne zuerst nur mit den Zehnern.',[(a+b)+' − '+b+' = _'],a)
  }
  case 'clock':{
-  const hour=n(1,12),minutes=[0,30,pick([15,45])][i]
+  const hour=n(1,12),minutes=pick([0,15,30,45])
   const time=(h,m)=>h+':'+String(m).padStart(2,'0')
   const value=time(hour,minutes)
   return make('Wie spät ist es?','Der kurze Zeiger zeigt die Stunde. Der lange zählt pro Zahl fünf Minuten.',[],value,
-   {hour,minutes,choices:shuffle([value,time(hour%12+1,minutes),time(hour,(minutes+30)%60)])})
+   {hour,minutes,choices:clockOptions(hour,minutes),clockVersion:2})
  }
  case 'money':{
   const cent=i===1, unit=cent?'ct':'€'

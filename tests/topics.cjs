@@ -58,7 +58,12 @@ for(const id in skills)for(let k=0;k<900;k++){
   assert(a.every((v,j)=>v===a[0]+(a[1]-a[0])*j&&v>=0&&v<=100));break
  }
  case 'money':assert.equal(x,sum(q.coins));break
- case 'clock':assert.deepEqual(x.split(':').map(Number),[q.hour,q.minutes]);break
+ case 'clock':
+  for(const column of [0,1]){
+   const distinct=new Set(q.choices.map(time=>time.split(':')[column]))
+   assert([1,3].includes(distinct.size))
+  }
+  assert.deepEqual(x.split(':').map(Number),[q.hour,q.minutes]);break
  case 'chart':assert(q.pictures?q.bars[x]===Math.max(...q.bars):q.bars.includes(x));break
  case 'pattern':{
   const a=q.pattern.map(v=>v==='_'?x:v)

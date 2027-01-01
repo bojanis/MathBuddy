@@ -64,6 +64,26 @@ with sync_playwright() as pw:
       if(!b||b.disabled)throw Error(lesson.tasks[lesson.index].id+' fehlt: '+s)
       b.click()
      }
+     const type=digits=>{for(const n of digits)tap('[data-key="'+n+'"]')}
+     for(const [id,fixture,bad,good] of [
+       ['split',{sum:5,lines:['_ + _ = 5']},'11','23'],
+       ['plus10',{answer:[2,5,15],lines:['8 + 7 = _','8 + _ = 10','10 + _ = _']},'2111','2515']
+     ]){
+      openTopic(id)
+      const q=Object.assign(lesson.tasks[0],fixture,{input:[],at:0})
+      renderTopic()
+      type(bad);tap('[data-check]')
+      if(!q.missed)throw Error(id)
+      type(good);tap('[data-check]')
+      if(!q.solved)throw Error(JSON.stringify(q))
+     }
+     delete book.rounds.split
+     openTopic('split')
+     lesson.index=2
+     Object.assign(lesson.tasks[2],{sum:15,lines:['_ + _ = 15']})
+     renderTopic()
+     type('1');tap('[data-switch]');type('14');tap('[data-check]')
+     if(!lesson.tasks[2].solved)throw Error('Zwei Stellen')
      openTopic('money')
      lesson.index=1
      Object.assign(lesson.tasks[1],{coins:[50,2,1],answer:[53]})
